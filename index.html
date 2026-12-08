@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>真心話・大冒險 LIVE | 即時互動派對遊戲</title>
+
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- PeerJS (WebRTC P2P) CDN -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <!-- QRCodeJS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#070913',
+            neonCyan: '#00f0ff',
+            neonMagenta: '#ff2a85',
+            neonPurple: '#9d4edd',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-dark: #070913;
+      --cyan: #00f0ff;
+      --magenta: #ff2a85;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient Midnight Lounge Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(255, 42, 133, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(157, 78, 221, 0.08) 0%, transparent 60%),
+        #070913;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: rgba(15, 20, 38, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-pill-truth {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .glass-pill-dare {
+      background: rgba(255, 42, 133, 0.1);
+      border: 1px solid rgba(255, 42, 133, 0.42);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Neon Glow Buttons */
+    .btn-truth {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(0, 120, 255, 0.35));
+      border: 2px solid rgba(0, 240, 255, 0.75);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.35), inset 0 0 20px rgba(0, 240, 255, 0.15);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-truth:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 0 48px rgba(0, 240, 255, 0.65), inset 0 0 25px rgba(0, 240, 255, 0.3);
+    }
+    .btn-truth:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-dare {
+      background: linear-gradient(135deg, rgba(255, 42, 133, 0.22), rgba(225, 29, 72, 0.38));
+      border: 2px solid rgba(255, 42, 133, 0.75);
+      box-shadow: 0 0 30px rgba(255, 42, 133, 0.35), inset 0 0 20px rgba(255, 42, 133, 0.15);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-dare:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 0 48px rgba(255, 42, 133, 0.65), inset 0 0 25px rgba(255, 42, 133, 0.3);
+    }
+    .btn-dare:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Floating Stage Pills Animation */
+    @keyframes floatDrift {
+      0%   { transform: translate(0px, 0px) rotate(0deg); }
+      25%  { transform: translate(var(--dx1), var(--dy1)) rotate(1.5deg); }
+      50%  { transform: translate(var(--dx2), var(--dy2)) rotate(-1.5deg); }
+      75%  { transform: translate(var(--dx3), var(--dy3)) rotate(1deg); }
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+
+    .floating-item {
+      position: absolute;
+      animation: floatDrift var(--dur, 14s) ease-in-out infinite;
+      will-change: transform;
+      user-select: none;
+    }
+
+    /* Live Emoji Reaction Float Up */
+    @keyframes reactionUp {
+      0%   { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 0; }
+      15%  { opacity: 1; transform: translateY(-40px) scale(1.25) rotate(-8deg); }
+      70%  { opacity: 0.95; transform: translateY(-280px) scale(1.1) rotate(8deg); }
+      100% { transform: translateY(-440px) scale(0.85) rotate(-6deg); opacity: 0; }
+    }
+
+    .emoji-float {
+      position: fixed;
+      bottom: 80px;
+      font-size: 2.6rem;
+      pointer-events: none;
+      z-index: 60;
+      animation: reactionUp 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      filter: drop-shadow(0 0 12px rgba(255,255,255,0.45));
+    }
+
+    /* Spotlight Rotating Rays */
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .spotlight-rays {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 150vmax;
+      height: 150vmax;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.06) 0deg 12deg,
+        transparent 12deg 30deg
+      );
+      animation: spinSlow 24s linear infinite;
+      pointer-events: none;
+    }
+
+    /* 3D Card Flip */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .card-3d-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .card-3d-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-face-back {
+      transform: rotateY(180deg);
+    }
+
+    @keyframes cardVibrate {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(-4px, 3px) scale(1.03); }
+      50% { transform: translate(4px, -3px) scale(1.05); }
+      75% { transform: translate(-3px, -4px) scale(1.03); }
+    }
+    .card-vibrating {
+      animation: cardVibrate 0.14s linear infinite;
+    }
+
+    /* Roulette Pulse */
+    @keyframes heartbeatPulse {
+      0%   { transform: scale(1); }
+      25%  { transform: scale(1.08); }
+      50%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+    .heartbeat-hit {
+      animation: heartbeatPulse 0.32s ease-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    /* QR Code white frame fix */
+    #miniQrContainer img, #miniQrContainer canvas,
+    #largeQrContainer img, #largeQrContainer canvas {
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="selection:bg-neonCyan/30 selection:text-white">
+
+  <!-- Ambient Neon Background -->
+  <div class="ambient-bg"></div>
+
+  <!-- Confetti Canvas (Topmost layer for reveals) -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[90]"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[90%] max-w-md items-center"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. HOST / PROJECTOR VIEW                                              -->
+  <!-- ===================================================================== -->
+  <div id="hostView" class="hidden relative z-10 min-h-screen flex flex-col">
+
+    <!-- Top Control Bar -->
+    <header class="glass-panel sticky top-0 z-30 border-b border-white/10 px-3 sm:px-5 py-2.5">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Brand & Room Status -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-neonCyan shadow-[0_0_10px_#00f0ff] animate-pulse"></span>
+            <h1 class="text-base sm:text-lg font-black tracking-wide bg-gradient-to-r from-neonCyan via-white to-neonMagenta bg-clip-text text-transparent">
+              真心話・大冒險 LIVE
+            </h1>
+          </div>
+          <span id="hostRoomBadge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200">
+            房號：連線中...
+          </span>
+          <span id="hostPeerCountBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+            👥 0 人連線
+          </span>
+        </div>
+
+        <!-- Controls Group -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <!-- Display Mode Selector -->
+          <div class="flex items-center bg-slate-900/80 border border-white/10 rounded-xl p-0.5 text-xs">
+            <button data-display-mode="float-open" class="display-mode-btn px-2.5 py-1.5 rounded-lg font-medium transition">懸浮(明牌)</button>
+            <button data-display-mode="float-masked" class="display-mode-btn px-2.5 py-1.5 rounded-lg font-medium transition">懸浮(神祕遮罩)</button>
+            <button data-display-mode="hidden" class="display-mode-btn px-2.5 py-1.5 rounded-lg font-medium transition">隱蔽模式</button>
+          </div>
+
+          <!-- Retention Rule Toggle -->
+          <button id="retentionToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/25">
+            🔥 抽後即焚
+          </button>
+
+          <!-- Animation Style Selector -->
+          <select id="animStyleSelect" class="bg-slate-900/90 border border-white/15 text-slate-100 text-xs font-medium rounded-xl px-2.5 py-1.5 outline-none focus:border-neonCyan cursor-pointer">
+            <option value="slot">🎰 老虎機滾動</option>
+            <option value="card">🃏 卡牌翻轉爆開</option>
+            <option value="roulette">🎯 霓虹輪盤心跳</option>
+          </select>
+
+          <!-- Sound Toggle -->
+          <button id="hostSoundToggleBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 transition">
+            🔊 音效開
+          </button>
+
+          <!-- Question Manager Drawer Button -->
+          <button id="openQuestionDrawerBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-neonCyan/20 hover:bg-neonCyan/30 border border-neonCyan/50 text-cyan-100 transition">
+            📝 題庫管理
+          </button>
+
+          <!-- History Drawer Button -->
+          <button id="openHistoryDrawerBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 transition">
+            📜 已抽紀錄 <span id="historyCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-white/15 text-[10px]">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Projector Stage -->
+    <main class="relative flex-1 flex flex-col items-center justify-center px-4 py-8 overflow-hidden">
+      <!-- Floating Stage Layer -->
+      <div id="hostFloatingStage" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+      <!-- Center Draw Console -->
+      <div class="relative z-10 w-full max-w-4xl flex flex-col items-center text-center">
+        <div class="mb-6 sm:mb-10">
+          <div id="stageModeHint" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm text-slate-300 mb-3">
+            ✨ 準備好迎接下一輪挑戰了嗎？
+          </div>
+          <h2 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white drop-shadow-[0_0_24px_rgba(255,255,255,0.25)]">
+            選擇你的命運
+          </h2>
+        </div>
+
+        <!-- Two Giant Neon Draw Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 w-full max-w-2xl">
+          <!-- Draw Truth Button -->
+          <button id="drawTruthBtn" class="btn-truth group relative rounded-3xl p-7 sm:p-10 flex flex-col items-center justify-center gap-3 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="text-4xl sm:text-5xl group-hover:scale-110 transition-transform">💬</span>
+            <span class="text-2xl sm:text-3xl font-black tracking-wider text-white">抽真心話</span>
+            <span class="px-3.5 py-1 rounded-full bg-black/40 border border-neonCyan/40 text-xs sm:text-sm font-bold text-cyan-200">
+              剩餘 <span id="truthCountDisplay" class="text-base text-white">0</span> 題
+            </span>
+          </button>
+
+          <!-- Draw Dare Button -->
+          <button id="drawDareBtn" class="btn-dare group relative rounded-3xl p-7 sm:p-10 flex flex-col items-center justify-center gap-3 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="text-4xl sm:text-5xl group-hover:scale-110 transition-transform">🔥</span>
+            <span class="text-2xl sm:text-3xl font-black tracking-wider text-white">抽大冒險</span>
+            <span class="px-3.5 py-1 rounded-full bg-black/40 border border-neonMagenta/40 text-xs sm:text-sm font-bold text-pink-200">
+              剩餘 <span id="dareCountDisplay" class="text-base text-white">0</span> 題
+            </span>
+          </button>
+        </div>
+
+        <!-- Quick Hint if pools are empty -->
+        <div id="emptyPoolPrompt" class="hidden mt-8 glass-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-center gap-3 border border-amber-400/30">
+          <span class="text-sm text-amber-200">目前題庫是空的！點擊右側按鈕快速建立題目：</span>
+          <button id="quickLoadSampleBtn" class="px-4 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 text-xs font-bold transition">
+            ✨ 一鍵載入範例題庫
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom-Right Fixed QR Code Widget -->
+    <div id="qrWidget" title="點擊放大 QR Code" class="fixed bottom-5 right-5 z-30 glass-panel rounded-2xl p-2.5 cursor-pointer hover:scale-105 transition-transform border border-white/20 flex flex-col items-center gap-1.5 group">
+      <div class="bg-white p-1.5 rounded-xl shadow-inner">
+        <div id="miniQrContainer" class="w-[88px] h-[88px] flex items-center justify-center text-[10px] text-slate-500">產生中...</div>
+      </div>
+      <div class="text-center leading-tight">
+        <div class="text-[11px] font-bold text-white group-hover:text-neonCyan transition">📱 掃碼同步觀看</div>
+        <div id="qrWidgetSubtext" class="text-[10px] text-slate-400 font-mono">點擊放大</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MOBILE PARTICIPANT VIEW (Auto-activated via ?room=ROOM_ID)         -->
+  <!-- ===================================================================== -->
+  <div id="participantView" class="hidden relative z-10 min-h-screen flex flex-col">
+    <!-- Participant Top Bar -->
+    <header class="glass-panel sticky top-0 z-30 px-4 py-3 border-b border-white/10">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="pStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <div class="truncate">
+            <div class="text-sm font-black bg-gradient-to-r from-neonCyan to-neonMagenta bg-clip-text text-transparent truncate">
+              真心話・大冒險 LIVE
+            </div>
+            <div id="pStatusText" class="text-[11px] text-slate-300 truncate">正在連線至主辦人...</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="pSoundToggleBtn" class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-medium">
+            🔊
+          </button>
+          <button id="pReconnectBtn" class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-medium">
+            🔄 重連
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Participant Main Stage (Read-Only Mirror) -->
+    <main class="relative flex-1 flex flex-col items-center justify-center px-4 py-6 overflow-hidden">
+      <div id="participantFloatingStage" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+      <div class="relative z-10 w-full max-w-md flex flex-col items-center text-center gap-5">
+        <div class="glass-panel rounded-3xl p-6 w-full border border-white/15">
+          <div class="text-xs font-bold tracking-widest uppercase text-slate-400 mb-2">同步觀戰模式</div>
+          <h2 class="text-2xl font-black text-white mb-1">等待主辦人抽籤</h2>
+          <p class="text-xs text-slate-300 mb-5">抽籤開始時，你的手機將同步呈現刺激演出！</p>
+
+          <!-- Remaining Counts -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl p-3.5 bg-neonCyan/10 border border-neonCyan/35">
+              <div class="text-xs text-cyan-200 font-bold mb-1">💬 真心話題庫</div>
+              <div class="text-2xl font-black text-white"><span id="pTruthCount">0</span> <span class="text-xs font-normal text-slate-300">題</span></div>
+            </div>
+            <div class="rounded-2xl p-3.5 bg-neonMagenta/10 border border-neonMagenta/35">
+              <div class="text-xs text-pink-200 font-bold mb-1">🔥 大冒險題庫</div>
+              <div class="text-2xl font-black text-white"><span id="pDareCount">0</span> <span class="text-xs font-normal text-slate-300">題</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Participant Bottom Bar: Live Emoji Cheer & History -->
+    <footer class="glass-panel sticky bottom-0 z-30 px-3 py-3 border-t border-white/10">
+      <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button data-emoji="🔥" class="p-emoji-btn w-11 h-11 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-xl transition flex items-center justify-center">🔥</button>
+          <button data-emoji="😱" class="p-emoji-btn w-11 h-11 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-xl transition flex items-center justify-center">😱</button>
+          <button data-emoji="😂" class="p-emoji-btn w-11 h-11 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-xl transition flex items-center justify-center">😂</button>
+          <button data-emoji="👏" class="p-emoji-btn w-11 h-11 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-xl transition flex items-center justify-center">👏</button>
+        </div>
+        <button id="pOpenHistoryBtn" class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-100 transition">
+          📜 已抽紀錄 (<span id="pHistoryCount">0</span>)
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. HOST QUESTION MANAGEMENT DRAWER (Host Only)                        -->
+  <!-- ===================================================================== -->
+  <div id="questionDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-3xl bg-[#0b1020] border-l border-white/15 h-full flex flex-col shadow-2xl">
+      <!-- Drawer Header -->
+      <div class="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-black text-white">📝 主辦人題庫管理</h3>
+          <p class="text-xs text-slate-400">每行代表一題（Enter 或 Shift+Enter 換行，Ctrl+Enter 快速加入）</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="loadSampleBtn" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+            ✨ 載入預設範例題庫
+          </button>
+          <button id="privacyMaskListBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold transition">
+            🙈 遮蔽列表文字
+          </button>
+          <button id="closeQuestionDrawerBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Body: Two Columns (Truth & Dare) -->
+      <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Truth Column -->
+        <div class="flex flex-col gap-3 bg-cyan-950/20 border border-neonCyan/25 rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-cyan-300 flex items-center gap-1.5">💬 真心話輸入區 <span id="drawerTruthCount" class="text-xs px-2 py-0.5 rounded-full bg-neonCyan/20 text-cyan-100">0</span></h4>
+            <button id="clearTruthBtn" class="text-xs text-slate-400 hover:text-rose-400 transition">清空全部</button>
+          </div>
+          <textarea id="truthTextarea" rows="4" placeholder="輸入真心話題目...&#10;換行即可輸入下一題&#10;例如：你最近一次說謊是什麼時候？"
+            class="w-full rounded-xl bg-slate-950/80 border border-neonCyan/30 focus:border-neonCyan p-3 text-sm text-white placeholder-slate-500 outline-none resize-y"></textarea>
+          <button id="addTruthBtn" class="w-full py-2.5 rounded-xl bg-neonCyan/20 hover:bg-neonCyan/35 border border-neonCyan/60 text-cyan-100 font-bold text-sm transition">
+            ＋ 加入真心話題庫
+          </button>
+          <div id="truthListContainer" class="flex-1 min-h-[160px] max-h-[340px] overflow-y-auto flex flex-col gap-2 pr-1"></div>
+        </div>
+
+        <!-- Dare Column -->
+        <div class="flex flex-col gap-3 bg-pink-950/20 border border-neonMagenta/25 rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-pink-300 flex items-center gap-1.5">🔥 大冒險輸入區 <span id="drawerDareCount" class="text-xs px-2 py-0.5 rounded-full bg-neonMagenta/20 text-pink-100">0</span></h4>
+            <button id="clearDareBtn" class="text-xs text-slate-400 hover:text-rose-400 transition">清空全部</button>
+          </div>
+          <textarea id="dareTextarea" rows="4" placeholder="輸入大冒險題目...&#10;換行即可輸入下一題&#10;例如：用性感語氣唸出上一則手機簡訊"
+            class="w-full rounded-xl bg-slate-950/80 border border-neonMagenta/30 focus:border-neonMagenta p-3 text-sm text-white placeholder-slate-500 outline-none resize-y"></textarea>
+          <button id="addDareBtn" class="w-full py-2.5 rounded-xl bg-neonMagenta/20 hover:bg-neonMagenta/35 border border-neonMagenta/60 text-pink-100 font-bold text-sm transition">
+            ＋ 加入大冒險題庫
+          </button>
+          <div id="dareListContainer" class="flex-1 min-h-[160px] max-h-[340px] overflow-y-auto flex flex-col gap-2 pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. HISTORY DRAWER (Shared UI for Host & Participant)                  -->
+  <!-- ===================================================================== -->
+  <div id="historyDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-[#0b1020] border-l border-white/15 h-full flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-white">📜 已抽題目紀錄</h3>
+          <p class="text-xs text-slate-400">查看本場次已抽出的題目</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="restoreAllHistoryBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
+            ↩️ 全部放回
+          </button>
+          <button id="closeHistoryDrawerBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="historyListContainer" class="flex-1 overflow-y-auto p-4 flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. ENLARGED QR CODE MODAL (Host Only)                                 -->
+  <!-- ===================================================================== -->
+  <div id="qrModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full border border-white/20 text-center relative">
+      <button id="closeQrModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center">✕</button>
+      <h3 class="text-2xl font-black text-white mb-1">📱 手機掃碼同步參與</h3>
+      <p class="text-xs text-slate-300 mb-5">掃描後可同步觀看抽籤動畫並發送應援表情（題目僅由主辦人新增）</p>
+
+      <div class="bg-white p-4 rounded-2xl inline-block shadow-[0_0_40px_rgba(0,240,255,0.25)] mb-4">
+        <div id="largeQrContainer" class="w-[260px] h-[260px] flex items-center justify-center text-slate-500 text-sm">載入中...</div>
+      </div>
+
+      <div class="text-xs font-mono text-slate-300 bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2 mb-3 break-all" id="joinUrlDisplay">
+        產生連結中...
+      </div>
+
+      <div id="localUrlWarning" class="hidden text-xs text-amber-200 bg-amber-500/15 border border-amber-400/30 rounded-xl p-2.5 mb-4 text-left">
+        ⚠️ 偵測到目前為本機網址（file:// 或 localhost），外部手機可能無法直接開啟。將此檔案上傳至 <b>GitHub Pages</b> 後即可讓所有手機順利掃碼連線！
+      </div>
+
+      <div class="flex items-center justify-center gap-2.5">
+        <button id="copyJoinUrlBtn" class="flex-1 py-2.5 rounded-xl bg-neonCyan/20 hover:bg-neonCyan/35 border border-neonCyan/50 text-cyan-100 font-bold text-sm transition">
+          📋 複製連結
+        </button>
+        <button id="hostReconnectPeerBtn" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-bold text-sm transition">
+          🔄 重新連線
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. THRILLING DRAW & REVEAL OVERLAY (Shared by Host & Participant)     -->
+  <!-- ===================================================================== -->
+  <div id="drawOverlay" class="hidden fixed inset-0 z-[70] bg-[#050711]/92 backdrop-blur-xl flex flex-col items-center justify-center p-4 overflow-hidden">
+    <!-- Rotating Spotlight Rays (shown on reveal) -->
+    <div id="revealSpotlight" class="hidden spotlight-rays"></div>
+
+    <!-- Stage 1: Animation Container -->
+    <div id="drawAnimStage" class="relative z-10 w-full max-w-2xl flex flex-col items-center justify-center">
+      <!-- Category Header during draw -->
+      <div id="drawAnimBadge" class="mb-6 px-5 py-1.5 rounded-full text-sm font-black tracking-widest uppercase border">
+        抽籤中...
+      </div>
+
+      <!-- 1A. Slot Machine View -->
+      <div id="slotMachineBox" class="hidden w-full max-w-xl glass-panel rounded-3xl p-6 sm:p-8 border-2 text-center relative overflow-hidden">
+        <div class="text-xs text-slate-400 tracking-widest mb-3">SLOT MACHINE ROLLING</div>
+        <div class="h-28 sm:h-32 flex items-center justify-center overflow-hidden rounded-2xl bg-black/50 border border-white/10 px-4">
+          <div id="slotReelText" class="text-2xl sm:text-3xl font-black text-white transition-transform duration-75 line-clamp-2">
+            準備中...
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B. Card Flip Burst View -->
+      <div id="cardFlipBox" class="hidden perspective-1200 w-72 sm:w-80 h-96">
+        <div id="card3dInner" class="card-3d-inner relative w-full h-full">
+          <!-- Card Front (Back of Mystery Card) -->
+          <div id="cardFaceFront" class="card-face absolute inset-0 rounded-3xl glass-panel border-2 flex flex-col items-center justify-center p-6 text-center shadow-2xl">
+            <div class="text-6xl mb-4" id="cardFrontIcon">🃏</div>
+            <div class="text-xl font-black tracking-widest text-white" id="cardFrontLabel">洗牌鎖定中...</div>
+            <div class="mt-3 text-xs text-slate-300" id="cardFrontSub">命運即將揭曉</div>
+          </div>
+          <!-- Card Back (Revealed Face) -->
+          <div id="cardFaceBack" class="card-face card-face-back absolute inset-0 rounded-3xl glass-panel border-2 flex flex-col items-center justify-center p-6 text-center shadow-2xl">
+            <div class="text-sm font-bold tracking-widest uppercase mb-3" id="cardBackCategory">揭曉</div>
+            <div class="text-2xl font-black text-white leading-snug" id="cardBackText"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1C. Neon Roulette Heartbeat View -->
+      <div id="rouletteBox" class="hidden relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+        <div id="rouletteRing" class="relative w-full h-full rounded-full"></div>
+        <div id="rouletteCenter" class="absolute w-36 h-36 sm:w-40 sm:h-40 rounded-full glass-panel border-2 flex flex-col items-center justify-center text-center p-3">
+          <div class="text-3xl mb-1" id="rouletteCenterIcon">🎯</div>
+          <div class="text-xs font-bold text-slate-300" id="rouletteCenterText">心跳加速中...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 2: Final Giant Reveal Card -->
+    <div id="drawRevealStage" class="hidden relative z-20 w-full max-w-3xl flex flex-col items-center text-center">
+      <div id="revealCard" class="w-full glass-panel rounded-[2rem] p-8 sm:p-12 border-2 shadow-2xl transform transition-all duration-500">
+        <div class="flex items-center justify-center gap-2 mb-6">
+          <span id="revealCategoryBadge" class="px-5 py-1.5 rounded-full text-sm sm:text-base font-black tracking-widest">
+            💬 真心話
+          </span>
+        </div>
+
+        <div id="revealQuestionText" class="text-3xl sm:text-5xl md:text-6xl font-black text-white leading-tight break-words mb-8 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+          題目內容
+        </div>
+
+        <div class="flex items-center justify-center mb-8">
+          <span id="revealStatusTag" class="px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-slate-300">
+            🔥 已從題庫移除
+          </span>
+        </div>
+
+        <!-- Host-only Action Buttons on Reveal -->
+        <div id="revealHostActions" class="hidden flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <button id="revealBackBtn" class="px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-base transition">
+            回到舞台
+          </button>
+          <button id="revealDrawAgainBtn" class="px-7 py-3 rounded-2xl font-black text-base text-white transition shadow-lg">
+            🎲 再抽一題
+          </button>
+        </div>
+
+        <!-- Participant-only Notice on Reveal -->
+        <div id="revealParticipantNotice" class="hidden text-xs text-slate-400">
+          等待主辦人進行下一輪...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT                                                    -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------- */
+      /* 1. SAMPLE DATA & STATE MANAGEMENT                                   */
+      /* ------------------------------------------------------------------- */
+      const STORAGE_KEY = 'tod_live_party_state_v1';
+
+      const SAMPLE_TRUTHS = [
+        '你最近一次說謊是什麼時候？對誰說了什麼？',
+        '在場的所有人之中，你第一眼覺得誰最有反差萌？',
+        '說一件你至今沒讓爸媽知道的瘋狂事！',
+        '手機相簿裡最近一張自拍或截圖是什麼？簡單描述一下。',
+        '你曾經暗戀過一個人最久維持了多久？',
+        '如果明天就能中樂透頭獎，你第一件想辭掉或買下的東西是什麼？',
+        '說出一個你現在最尷尬的黑歷史！',
+        '你覺得自己最大的優點跟最想改掉的缺點各是什麼？',
+        '在場選一位你最想一起去無人島生存的人，並說明原因。',
+        '你最近一次哭是什麼時候？為了什麼事？'
+      ];
+
+      const SAMPLE_DARES = [
+        '用最深情、性感的語氣，唸出你手機裡最近收到的一則訊息！',
+        '立刻模仿一種動物的叫聲與動作，維持 10 秒讓大家猜。',
+        '找右邊的人對看 15 秒，誰先笑出來就再抽一題！',
+        '用單腳站立並雙手比愛心，大喊「我是今晚最可愛的人！」',
+        '讓左邊的人幫你擺一個超浮誇的 Pose，並維持到下一輪開始。',
+        '立刻即興清唱一首副歌（至少 15 秒），不能看歌詞！',
+        '用「慢動作」演出你早上起床刷牙洗臉的過程。',
+        '打開手機隨機翻到一張照片（非隱私），用新聞主播口氣播報它。',
+        '對著空氣演一段「發現中了一億元但彩票飛走」的 10 秒獨角戲。',
+        '現場做 5 個標準深蹲，每蹲一下要誇獎在場不同的一個人！'
+      ];
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetRoomId = urlParams.get('room');
+      const isParticipant = Boolean(targetRoomId);
+
+      // Core Game State (Host is source of truth)
+      let state = {
+        truths: [],       // Array of { id, text }
+        dares: [],        // Array of { id, text }
+        history: [],      // Array of { id, type, text, time, burned }
+        displayMode: 'float-masked', // 'float-open' | 'float-masked' | 'hidden'
+        retentionMode: 'burn',       // 'burn' | 'keep'
+        animStyle: 'slot',           // 'slot' | 'card' | 'roulette'
+        soundEnabled: true,
+        privacyMaskList: false
+      };
+
+      // Runtime flags
+      let isDrawing = false;
+      let lastDrawnType = 'truth';
+      let peer = null;
+      let hostRoomId = '';
+      let hostConnections = new Map(); // peerId -> DataConnection
+      let participantConn = null;
+
+      /* ------------------------------------------------------------------- */
+      /* 2. WEB AUDIO API SOUND ENGINE (Zero External Audio Files)           */
+      /* ------------------------------------------------------------------- */
+      const SoundEngine = {
+        ctx: null,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playTick(pitch = 600, duration = 0.045, vol = 0.12) {
+          if (!state.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 0.5, now + duration);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        },
+        playHeartbeat() {
+          if (!state.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          [0, 0.14].forEach((offset, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(idx === 0 ? 95 : 75, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(35, now + offset + 0.12);
+            gain.gain.setValueAtTime(idx === 0 ? 0.28 : 0.18, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.15);
+          });
+        },
+        playSwoosh() {
+          if (!state.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const bufferSize = this.ctx.sampleRate * 0.28;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(400, now);
+          filter.frequency.exponentialRampToValueAtTime(2200, now + 0.25);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(now);
+        },
+        playFanfare() {
+          if (!state.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Bright celebratory chord arpeggio (C5, E5, G5, C6)
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = i === 3 ? 'sine' : 'triangle';
+            const start = now + i * 0.065;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.18, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.75);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.78);
+          });
+        }
+      };
+
+      /* ------------------------------------------------------------------- */
+      /* 3. CONFETTI ENGINE (Custom HTML5 Canvas)                            */
+      /* ------------------------------------------------------------------- */
+      const Confetti = {
+        canvas: document.getElementById('confettiCanvas'),
+        ctx: null,
+        particles: [],
+        animId: null,
+        init() {
+          this.ctx = this.canvas.getContext('2d');
+          this.resize();
+          window.addEventListener('resize', () => this.resize());
+        },
+        resize() {
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        },
+        burst(type = 'truth') {
+          const colors = type === 'truth'
+            ? ['#00f0ff', '#38bdf8', '#ffffff', '#818cf8', '#22d3ee']
+            : ['#ff2a85', '#fb7185', '#ffffff', '#f59e0b', '#e879f9'];
+          const cx = this.canvas.width / 2;
+          const cy = this.canvas.height / 2;
+          for (let i = 0; i < 110; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 4 + Math.random() * 14;
+            this.particles.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 4,
+              size: 5 + Math.random() * 7,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              rotation: Math.random() * 360,
+              rotSpeed: (Math.random() - 0.5) * 12,
+              alpha: 1,
+              gravity: 0.25 + Math.random() * 0.12
+            });
+          }
+          if (!this.animId) this.loop();
+        },
+        loop() {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.vx *= 0.99;
+            p.rotation += p.rotSpeed;
+            p.alpha -= 0.012;
+            if (p.alpha <= 0 || p.y > this.canvas.height + 40) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+            this.ctx.save();
+            this.ctx.globalAlpha = Math.max(0, p.alpha);
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate((p.rotation * Math.PI) / 180);
+            this.ctx.fillStyle = p.color;
+            this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            this.ctx.restore();
+          }
+          if (this.particles.length > 0) {
+            this.animId = requestAnimationFrame(() => this.loop());
+          } else {
+            this.animId = null;
+          }
+        }
+      };
+
+      /* ------------------------------------------------------------------- */
+      /* 4. UTILITY HELPERS                                                  */
+      /* ------------------------------------------------------------------- */
+      function uid() {
+        return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+      }
+
+      function showToast(msg, tone = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = {
+          info: 'bg-slate-900/95 border-white/20 text-white',
+          success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
+          warn: 'bg-amber-950/95 border-amber-400/50 text-amber-200',
+          error: 'bg-rose-950/95 border-rose-400/50 text-rose-200'
+        };
+        el.className = `px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[tone] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-10px)';
+          setTimeout(() => el.remove(), 300);
+        }, 2600);
+      }
+
+      function spawnFloatingEmoji(emoji) {
+        const el = document.createElement('div');
+        el.className = 'emoji-float';
+        el.textContent = emoji;
+        el.style.left = (12 + Math.random() * 76) + 'vw';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2700);
+      }
+
+      function copyTextToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast('已複製加入連結！', 'success');
+            return;
+          }
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('已複製加入連結！', 'success'))
+            .catch(() => showToast('無法自動複製，請手動選取網址', 'warn'));
+        }
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 5. PERSISTENCE (Host Only)                                          */
+      /* ------------------------------------------------------------------- */
+      function saveState() {
+        if (isParticipant) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        if (isParticipant) return;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = { ...state, ...parsed };
+          }
+        } catch (e) {}
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 6. FLOATING STAGE RENDERER (Shared Logic)                           */
+      /* ------------------------------------------------------------------- */
+      function renderFloatingStage(containerEl, items, displayMode) {
+        containerEl.innerHTML = '';
+        if (displayMode === 'hidden' || !items.length) return;
+
+        // Limit max floating pills to 24 for smooth 60fps performance
+        const displayItems = items.slice(0, 24);
+        displayItems.forEach((item, idx) => {
+          const pill = document.createElement('div');
+          const isTruth = item.type === 'truth';
+          pill.className = `floating-item px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold max-w-[230px] truncate ${
+            isTruth ? 'glass-pill-truth text-cyan-100' : 'glass-pill-dare text-pink-100'
+          }`;
+
+          // Position nicely around edges/background so center remains readable
+          const topPct = 8 + ((idx * 17) % 78);
+          const leftPct = 4 + ((idx * 29) % 82);
+          pill.style.top = `${topPct}%`;
+          pill.style.left = `${leftPct}%`;
+          pill.style.opacity = '0.78';
+
+          // Random gentle drift vectors
+          const r = () => `${(Math.random() - 0.5) * 55}px`;
+          pill.style.setProperty('--dx1', r());
+          pill.style.setProperty('--dy1', r());
+          pill.style.setProperty('--dx2', r());
+          pill.style.setProperty('--dy2', r());
+          pill.style.setProperty('--dx3', r());
+          pill.style.setProperty('--dy3', r());
+          pill.style.setProperty('--dur', `${12 + (idx % 9) * 2}s`);
+
+          pill.textContent = item.label;
+          containerEl.appendChild(pill);
+        });
+      }
+
+      function buildStageItemsForSync() {
+        const items = [];
+        if (state.displayMode === 'hidden') return items;
+        state.truths.forEach((t, i) => {
+          items.push({
+            type: 'truth',
+            label: state.displayMode === 'float-open' ? `💬 ${t.text}` : `💬 真心話 #${i + 1}`
+          });
+        });
+        state.dares.forEach((d, i) => {
+          items.push({
+            type: 'dare',
+            label: state.displayMode === 'float-open' ? `🔥 ${d.text}` : `🔥 大冒險 #${i + 1}`
+          });
+        });
+        return items;
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 7. HOST UI RENDERING                                                */
+      /* ------------------------------------------------------------------- */
+      function renderHostUI() {
+        if (isParticipant) return;
+
+        // Counts
+        document.getElementById('truthCountDisplay').textContent = state.truths.length;
+        document.getElementById('dareCountDisplay').textContent = state.dares.length;
+        document.getElementById('drawerTruthCount').textContent = state.truths.length;
+        document.getElementById('drawerDareCount').textContent = state.dares.length;
+        document.getElementById('historyCountBadge').textContent = state.history.length;
+
+        // Empty prompt
+        const emptyPrompt = document.getElementById('emptyPoolPrompt');
+        if (state.truths.length === 0 && state.dares.length === 0) {
+          emptyPrompt.classList.remove('hidden');
+        } else {
+          emptyPrompt.classList.add('hidden');
+        }
+
+        // Display mode buttons
+        document.querySelectorAll('.display-mode-btn').forEach(btn => {
+          const active = btn.dataset.displayMode === state.displayMode;
+          btn.className = `display-mode-btn px-2.5 py-1.5 rounded-lg font-medium transition ${
+            active
+              ? 'bg-neonCyan/25 text-cyan-100 border border-neonCyan/50 shadow-sm'
+              : 'text-slate-400 hover:text-white'
+          }`;
+        });
+
+        // Stage hint text
+        const hints = {
+          'float-open': '✨ 懸浮(明牌)模式：所有題目正在舞台上漂浮',
+          'float-masked': '🎭 懸浮(神祕遮罩)模式：題目內容已隱藏，保持神祕感',
+          'hidden': '🌑 隱蔽模式：極簡暗黑舞台，專注於下一輪抽籤'
+        };
+        document.getElementById('stageModeHint').textContent = hints[state.displayMode];
+
+        // Retention toggle
+        const retBtn = document.getElementById('retentionToggleBtn');
+        if (state.retentionMode === 'burn') {
+          retBtn.textContent = '🔥 抽後即焚';
+          retBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/25';
+        } else {
+          retBtn.textContent = '🔄 放回重抽';
+          retBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-indigo-500/15 border-indigo-400/40 text-indigo-200 hover:bg-indigo-500/25';
+        }
+
+        // Anim style select
+        document.getElementById('animStyleSelect').value = state.animStyle;
+
+        // Sound button
+        document.getElementById('hostSoundToggleBtn').textContent = state.soundEnabled ? '🔊 音效開' : '🔇 靜音';
+
+        // Privacy mask button
+        document.getElementById('privacyMaskListBtn').textContent = state.privacyMaskList ? '👁️ 顯示列表文字' : '🙈 遮蔽列表文字';
+
+        // Floating stage
+        const stageItems = buildStageItemsForSync();
+        renderFloatingStage(document.getElementById('hostFloatingStage'), stageItems, state.displayMode);
+
+        // Drawer Lists
+        renderDrawerList('truth', state.truths, document.getElementById('truthListContainer'));
+        renderDrawerList('dare', state.dares, document.getElementById('dareListContainer'));
+
+        // History list
+        renderHistoryList(state.history, true);
+
+        // Save & Broadcast to connected participants
+        saveState();
+        broadcastStateSync();
+      }
+
+      function renderDrawerList(type, list, container) {
+        container.innerHTML = '';
+        if (!list.length) {
+          container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">尚無題目，請在上方輸入後加入</div>`;
+          return;
+        }
+        list.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-slate-200';
+          const textSpan = document.createElement('span');
+          textSpan.className = 'break-words flex-1';
+          textSpan.textContent = state.privacyMaskList
+            ? `${type === 'truth' ? '真心話' : '大冒險'} #${idx + 1}（已遮蔽）`
+            : `${idx + 1}. ${item.text}`;
+          const delBtn = document.createElement('button');
+          delBtn.className = 'w-6 h-6 rounded-lg bg-white/5 hover:bg-rose-500/30 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0 transition';
+          delBtn.textContent = '×';
+          delBtn.onclick = () => {
+            if (type === 'truth') state.truths = state.truths.filter(x => x.id !== item.id);
+            else state.dares = state.dares.filter(x => x.id !== item.id);
+            renderHostUI();
+          };
+          row.appendChild(textSpan);
+          row.appendChild(delBtn);
+          container.appendChild(row);
+        });
+      }
+
+      function renderHistoryList(historyArr, canRestore) {
+        const container = document.getElementById('historyListContainer');
+        const restoreAllBtn = document.getElementById('restoreAllHistoryBtn');
+        container.innerHTML = '';
+
+        const hasBurned = historyArr.some(h => h.burned);
+        if (canRestore && hasBurned) {
+          restoreAllBtn.classList.remove('hidden');
+        } else {
+          restoreAllBtn.classList.add('hidden');
+        }
+
+        if (!historyArr.length) {
+          container.innerHTML = `<div class="text-sm text-slate-500 text-center py-12">尚未抽出任何題目</div>`;
+          return;
+        }
+
+        historyArr.forEach(item => {
+          const isTruth = item.type === 'truth';
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-2xl border ${
+            isTruth ? 'bg-cyan-950/25 border-neonCyan/30' : 'bg-pink-950/25 border-neonMagenta/30'
+          }`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${
+                isTruth ? 'bg-neonCyan/20 text-cyan-200' : 'bg-neonMagenta/20 text-pink-200'
+              }">${isTruth ? '💬 真心話' : '🔥 大冒險'}</span>
+              <span class="text-[11px] text-slate-400 font-mono">${item.time}</span>
+            </div>
+            <div class="text-sm font-bold text-white break-words mb-2">${escapeHtml(item.text)}</div>
+          `;
+          if (canRestore && item.burned) {
+            const btn = document.createElement('button');
+            btn.className = 'text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-bold transition';
+            btn.textContent = '↩️ 放回題庫';
+            btn.onclick = () => {
+              item.burned = false;
+              if (isTruth) state.truths.push({ id: uid(), text: item.text });
+              else state.dares.push({ id: uid(), text: item.text });
+              showToast('已將題目放回題庫', 'success');
+              renderHostUI();
+            };
+            card.appendChild(btn);
+          }
+          container.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 8. THRILLING DRAW ANIMATIONS (Slot, Card Flip, Neon Roulette)       */
+      /* ------------------------------------------------------------------- */
+      function runDrawSequence({ type, animStyle, candidates, finalText, burned, isHostSide }) {
+        isDrawing = true;
+        const overlay = document.getElementById('drawOverlay');
+        const animStage = document.getElementById('drawAnimStage');
+        const revealStage = document.getElementById('drawRevealStage');
+        const spotlight = document.getElementById('revealSpotlight');
+        const animBadge = document.getElementById('drawAnimBadge');
+
+        const slotBox = document.getElementById('slotMachineBox');
+        const cardBox = document.getElementById('cardFlipBox');
+        const rouletteBox = document.getElementById('rouletteBox');
+
+        // Reset visibility
+        overlay.classList.remove('hidden');
+        animStage.classList.remove('hidden');
+        revealStage.classList.add('hidden');
+        spotlight.classList.add('hidden');
+        slotBox.classList.add('hidden');
+        cardBox.classList.add('hidden');
+        rouletteBox.classList.add('hidden');
+
+        const isTruth = type === 'truth';
+        animBadge.textContent = isTruth ? '💬 正在抽取・真心話' : '🔥 正在抽取・大冒險';
+        animBadge.className = `mb-6 px-5 py-1.5 rounded-full text-sm font-black tracking-widest uppercase border ${
+          isTruth
+            ? 'bg-neonCyan/20 border-neonCyan/60 text-cyan-100 shadow-[0_0_20px_rgba(0,240,255,0.35)]'
+            : 'bg-neonMagenta/20 border-neonMagenta/60 text-pink-100 shadow-[0_0_20px_rgba(255,42,133,0.35)]'
+        }`;
+
+        const onComplete = () => {
+          showFinalReveal({ type, finalText, burned, isHostSide });
+        };
+
+        if (animStyle === 'slot') {
+          runSlotAnimation(isTruth, candidates, finalText, onComplete);
+        } else if (animStyle === 'card') {
+          runCardFlipAnimation(isTruth, finalText, onComplete);
+        } else {
+          runRouletteAnimation(isTruth, onComplete);
+        }
+      }
+
+      function runSlotAnimation(isTruth, candidates, finalText, onComplete) {
+        const slotBox = document.getElementById('slotMachineBox');
+        const reelText = document.getElementById('slotReelText');
+        slotBox.classList.remove('hidden');
+        slotBox.style.borderColor = isTruth ? 'rgba(0,240,255,0.7)' : 'rgba(255,42,133,0.7)';
+
+        const pool = candidates.length ? candidates : ['命運轉動中...', '即將揭曉...', '準備好了嗎？'];
+        const totalSteps = 26;
+        let step = 0;
+
+        function nextTick() {
+          step++;
+          const progress = step / totalSteps;
+          // Cubic ease-out delay: starts at 45ms, slows down to ~360ms
+          const delay = 45 + Math.pow(progress, 3) * 320;
+          const displayText = step === totalSteps ? finalText : pool[step % pool.length];
+          reelText.textContent = displayText;
+          reelText.style.transform = step % 2 === 0 ? 'translateY(-3px) scale(1.03)' : 'translateY(3px) scale(0.98)';
+          SoundEngine.playTick(420 + (1 - progress) * 480, 0.045, 0.14);
+
+          if (step < totalSteps) {
+            setTimeout(nextTick, delay);
+          } else {
+            reelText.style.transform = 'scale(1.08)';
+            setTimeout(onComplete, 420);
+          }
+        }
+        nextTick();
+      }
+
+      function runCardFlipAnimation(isTruth, finalText, onComplete) {
+        const cardBox = document.getElementById('cardFlipBox');
+        const inner = document.getElementById('card3dInner');
+        const front = document.getElementById('cardFaceFront');
+        const back = document.getElementById('cardFaceBack');
+
+        cardBox.classList.remove('hidden');
+        inner.classList.remove('flipped');
+        front.classList.add('card-vibrating');
+
+        const borderColor = isTruth ? 'rgba(0,240,255,0.8)' : 'rgba(255,42,133,0.8)';
+        front.style.borderColor = borderColor;
+        back.style.borderColor = borderColor;
+
+        document.getElementById('cardFrontIcon').textContent = isTruth ? '💬' : '🔥';
+        document.getElementById('cardFrontLabel').textContent = '洗牌鎖定中...';
+        document.getElementById('cardBackCategory').textContent = isTruth ? '💬 真心話' : '🔥 大冒險';
+        document.getElementById('cardBackCategory').className = `text-sm font-black tracking-widest uppercase mb-3 ${isTruth ? 'text-cyan-300' : 'text-pink-300'}`;
+        document.getElementById('cardBackText').textContent = finalText;
+
+        // Rapid shuffle ticks
+        let ticks = 0;
+        const shuffleInterval = setInterval(() => {
+          ticks++;
+          SoundEngine.playTick(500 + ticks * 35, 0.04, 0.12);
+          if (ticks >= 12) {
+            clearInterval(shuffleInterval);
+            front.classList.remove('card-vibrating');
+            document.getElementById('cardFrontLabel').textContent = '鎖定！翻牌！';
+            SoundEngine.playSwoosh();
+            inner.classList.add('flipped');
+            setTimeout(onComplete, 950);
+          }
+        }, 125);
+      }
+
+      function runRouletteAnimation(isTruth, onComplete) {
+        const rouletteBox = document.getElementById('rouletteBox');
+        const ring = document.getElementById('rouletteRing');
+        const center = document.getElementById('rouletteCenter');
+        rouletteBox.classList.remove('hidden');
+        center.style.borderColor = isTruth ? 'rgba(0,240,255,0.75)' : 'rgba(255,42,133,0.75)';
+        document.getElementById('rouletteCenterIcon').textContent = isTruth ? '💬' : '🔥';
+        document.getElementById('rouletteCenterText').textContent = '心跳加速中...';
+
+        // Build 12 glowing segments around circle
+        ring.innerHTML = '';
+        const segCount = 12;
+        const nodes = [];
+        for (let i = 0; i < segCount; i++) {
+          const angle = (i / segCount) * Math.PI * 2 - Math.PI / 2;
+          const x = 50 + 42 * Math.cos(angle);
+          const y = 50 + 42 * Math.sin(angle);
+          const dot = document.createElement('div');
+          dot.className = 'absolute w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border border-white/20 bg-slate-900/90 transition-all duration-100';
+          dot.style.left = `${x}%`;
+          dot.style.top = `${y}%`;
+          ring.appendChild(dot);
+          nodes.push(dot);
+        }
+
+        const totalSteps = 28;
+        let step = 0;
+        const activeColor = isTruth ? '#00f0ff' : '#ff2a85';
+
+        function nextSeg() {
+          nodes.forEach(n => {
+            n.style.backgroundColor = 'rgba(15, 23, 42, 0.9)';
+            n.style.boxShadow = 'none';
+            n.style.transform = 'scale(1)';
+          });
+
+          const idx = step % segCount;
+          const active = nodes[idx];
+          active.style.backgroundColor = activeColor;
+          active.style.boxShadow = `0 0 24px ${activeColor}, 0 0 40px ${activeColor}`;
+          active.style.transform = 'scale(1.45)';
+
+          const progress = step / totalSteps;
+          const delay = 50 + Math.pow(progress, 2.8) * 310;
+
+          if (step % 4 === 0) {
+            SoundEngine.playHeartbeat();
+            center.classList.remove('heartbeat-hit');
+            void center.offsetWidth;
+            center.classList.add('heartbeat-hit');
+          } else {
+            SoundEngine.playTick(540 + (1 - progress) * 320, 0.04, 0.1);
+          }
+
+          step++;
+          if (step <= totalSteps) {
+            setTimeout(nextSeg, delay);
+          } else {
+            document.getElementById('rouletteCenterText').textContent = '鎖定目標！';
+            setTimeout(onComplete, 450);
+          }
+        }
+        nextSeg();
+      }
+
+      function showFinalReveal({ type, finalText, burned, isHostSide }) {
+        const animStage = document.getElementById('drawAnimStage');
+        const revealStage = document.getElementById('drawRevealStage');
+        const spotlight = document.getElementById('revealSpotlight');
+        const revealCard = document.getElementById('revealCard');
+        const catBadge = document.getElementById('revealCategoryBadge');
+        const qText = document.getElementById('revealQuestionText');
+        const statusTag = document.getElementById('revealStatusTag');
+        const hostActions = document.getElementById('revealHostActions');
+        const pNotice = document.getElementById('revealParticipantNotice');
+        const drawAgainBtn = document.getElementById('revealDrawAgainBtn');
+
+        animStage.classList.add('hidden');
+        revealStage.classList.remove('hidden');
+        spotlight.classList.remove('hidden');
+
+        const isTruth = type === 'truth';
+        revealCard.style.borderColor = isTruth ? 'rgba(0,240,255,0.8)' : 'rgba(255,42,133,0.8)';
+        revealCard.style.boxShadow = isTruth
+          ? '0 0 60px rgba(0,240,255,0.35)'
+          : '0 0 60px rgba(255,42,133,0.35)';
+
+        catBadge.textContent = isTruth ? '💬 真心話' : '🔥 大冒險';
+        catBadge.className = `px-5 py-1.5 rounded-full text-sm sm:text-base font-black tracking-widest border ${
+          isTruth
+            ? 'bg-neonCyan/20 border-neonCyan/60 text-cyan-100'
+            : 'bg-neonMagenta/20 border-neonMagenta/60 text-pink-100'
+        }`;
+
+        qText.textContent = finalText;
+        statusTag.textContent = burned ? '🔥 已從題庫移除（抽後即焚）' : '🔄 已保留於題庫（放回重抽）';
+
+        if (isHostSide) {
+          hostActions.classList.remove('hidden');
+          pNotice.classList.add('hidden');
+          drawAgainBtn.className = `px-7 py-3 rounded-2xl font-black text-base text-white transition shadow-lg ${
+            isTruth ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950' : 'bg-pink-600 hover:bg-pink-500 text-white'
+          }`;
+        } else {
+          hostActions.classList.add('hidden');
+          pNotice.classList.remove('hidden');
+        }
+
+        SoundEngine.playFanfare();
+        Confetti.burst(type);
+        isDrawing = false;
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 9. HOST DRAW EXECUTION                                              */
+      /* ------------------------------------------------------------------- */
+      function hostTriggerDraw(type) {
+        if (isDrawing) return;
+        const pool = type === 'truth' ? state.truths : state.dares;
+        if (!pool.length) {
+          showToast(`目前沒有剩餘的${type === 'truth' ? '真心話' : '大冒險'}題目！請先新增或放回題庫。`, 'warn');
+          return;
+        }
+
+        lastDrawnType = type;
+        const chosenIdx = Math.floor(Math.random() * pool.length);
+        const chosen = pool[chosenIdx];
+        const burned = state.retentionMode === 'burn';
+
+        // Build candidate labels for slot machine (respect privacy if masked/hidden)
+        const candidates = pool.map((item, i) =>
+          state.displayMode === 'float-open'
+            ? item.text
+            : `${type === 'truth' ? '真心話' : '大冒險'} #${i + 1}`
+        );
+
+        // Update pool & history
+        if (burned) {
+          pool.splice(chosenIdx, 1);
+        }
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        state.history.unshift({
+          id: uid(),
+          type,
+          text: chosen.text,
+          time: timeStr,
+          burned
+        });
+
+        renderHostUI();
+
+        // Broadcast draw start to all participants
+        const payload = {
+          kind: 'DRAW_START',
+          type,
+          animStyle: state.animStyle,
+          candidates: candidates.slice(0, 15),
+          finalText: chosen.text,
+          burned
+        };
+        broadcastMessage(payload);
+
+        // Run locally on Host
+        runDrawSequence({ ...payload, isHostSide: true });
+      }
+
+      function hostCloseDrawOverlay() {
+        document.getElementById('drawOverlay').classList.add('hidden');
+        broadcastMessage({ kind: 'DRAW_CLOSE' });
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 10. PEERJS (WebRTC P2P) NETWORKING                                  */
+      /* ------------------------------------------------------------------- */
+      function broadcastMessage(msg) {
+        hostConnections.forEach((conn) => {
+          if (conn && conn.open) {
+            try { conn.send(msg); } catch (e) {}
+          }
+        });
+      }
+
+      function broadcastStateSync() {
+        if (isParticipant) return;
+        broadcastMessage({
+          kind: 'STATE_SYNC',
+          truthCount: state.truths.length,
+          dareCount: state.dares.length,
+          displayMode: state.displayMode,
+          stageItems: buildStageItemsForSync(),
+          history: state.history
+        });
+      }
+
+      function updateHostPeerCount() {
+        const count = hostConnections.size;
+        document.getElementById('hostPeerCountBadge').textContent = `👥 ${count} 人連線`;
+        document.getElementById('qrWidgetSubtext').textContent = `${count} 人在線・點擊放大`;
+      }
+
+      function generateQRCodes(joinUrl) {
+        const mini = document.getElementById('miniQrContainer');
+        const large = document.getElementById('largeQrContainer');
+        mini.innerHTML = '';
+        large.innerHTML = '';
+
+        if (typeof QRCode === 'undefined') {
+          mini.textContent = 'QR載入失敗';
+          large.textContent = 'QRCode 函式庫載入失敗';
+          return;
+        }
+
+        new QRCode(mini, {
+          text: joinUrl,
+          width: 88,
+          height: 88,
+          colorDark: '#070913',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+
+        new QRCode(large, {
+          text: joinUrl,
+          width: 260,
+          height: 260,
+          colorDark: '#070913',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+
+        document.getElementById('joinUrlDisplay').textContent = joinUrl;
+
+        // Show helpful warning if running on file:// or localhost
+        const warnEl = document.getElementById('localUrlWarning');
+        if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      }
+
+      function initHostPeer() {
+        if (peer) {
+          try { peer.destroy(); } catch (e) {}
+        }
+        hostConnections.clear();
+        updateHostPeerCount();
+
+        const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+        hostRoomId = `tod-${randomCode}`;
+        document.getElementById('hostRoomBadge').textContent = `房號：連線中...`;
+
+        if (typeof Peer === 'undefined') {
+          document.getElementById('hostRoomBadge').textContent = '離線模式 (PeerJS未載入)';
+          showToast('PeerJS 載入失敗，仍可單機投影使用', 'warn');
+          return;
+        }
+
+        try {
+          peer = new Peer(hostRoomId);
+          peer.on('open', (id) => {
+            hostRoomId = id;
+            document.getElementById('hostRoomBadge').textContent = `房號：${id.replace('tod-', '')}`;
+            const baseUrl = `${location.origin}${location.pathname}`;
+            const joinUrl = `${baseUrl}?room=${encodeURIComponent(id)}`;
+            generateQRCodes(joinUrl);
+          });
+
+          peer.on('connection', (conn) => {
+            conn.on('open', () => {
+              hostConnections.set(conn.peer, conn);
+              updateHostPeerCount();
+              // Immediately sync current state to newly joined phone
+              conn.send({
+                kind: 'STATE_SYNC',
+                truthCount: state.truths.length,
+                dareCount: state.dares.length,
+                displayMode: state.displayMode,
+                stageItems: buildStageItemsForSync(),
+                history: state.history
+              });
+            });
+
+            conn.on('data', (data) => {
+              if (data && data.kind === 'EMOJI_CHEER' && data.emoji) {
+                spawnFloatingEmoji(data.emoji);
+              }
+            });
+
+            conn.on('close', () => {
+              hostConnections.delete(conn.peer);
+              updateHostPeerCount();
+            });
+
+            conn.on('error', () => {
+              hostConnections.delete(conn.peer);
+              updateHostPeerCount();
+            });
+          });
+
+          peer.on('error', (err) => {
+            document.getElementById('hostRoomBadge').textContent = '連線異常';
+            showToast(`連線服務異常 (${err.type || 'network'})，可點擊 QR 視窗重新連線`, 'warn');
+          });
+        } catch (e) {
+          showToast('初始化連線失敗，仍可單機使用', 'warn');
+        }
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 11. PARTICIPANT PEERJS CONNECTION                                   */
+      /* ------------------------------------------------------------------- */
+      function setParticipantStatus(text, colorClass) {
+        document.getElementById('pStatusText').textContent = text;
+        const dot = document.getElementById('pStatusDot');
+        dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${colorClass}`;
+      }
+
+      function initParticipantPeer() {
+        if (peer) {
+          try { peer.destroy(); } catch (e) {}
+        }
+        setParticipantStatus(`正在連線至房間 ${targetRoomId.replace('tod-', '')}...`, 'bg-amber-400 animate-pulse');
+
+        if (typeof Peer === 'undefined') {
+          setParticipantStatus('無法載入連線模組', 'bg-rose-500');
+          return;
+        }
+
+        try {
+          peer = new Peer();
+          peer.on('open', () => {
+            participantConn = peer.connect(targetRoomId, { reliable: true });
+
+            participantConn.on('open', () => {
+              setParticipantStatus(`已連線至房間 ${targetRoomId.replace('tod-', '')}`, 'bg-emerald-400 shadow-[0_0_8px_#34d399]');
+              showToast('成功連線至主辦人畫面！', 'success');
+            });
+
+            participantConn.on('data', (data) => {
+              if (!data || !data.kind) return;
+              if (data.kind === 'STATE_SYNC') {
+                document.getElementById('pTruthCount').textContent = data.truthCount ?? 0;
+                document.getElementById('pDareCount').textContent = data.dareCount ?? 0;
+                document.getElementById('pHistoryCount').textContent = (data.history || []).length;
+                renderFloatingStage(
+                  document.getElementById('participantFloatingStage'),
+                  data.stageItems || [],
+                  data.displayMode || 'hidden'
+                );
+                renderHistoryList(data.history || [], false);
+              } else if (data.kind === 'DRAW_START') {
+                runDrawSequence({ ...data, isHostSide: false });
+              } else if (data.kind === 'DRAW_CLOSE') {
+                document.getElementById('drawOverlay').classList.add('hidden');
+              }
+            });
+
+            participantConn.on('close', () => {
+              setParticipantStatus('與主辦人斷線，請點擊重連', 'bg-rose-500');
+            });
+
+            participantConn.on('error', () => {
+              setParticipantStatus('連線中斷，請點擊重連', 'bg-rose-500');
+            });
+          });
+
+          peer.on('error', (err) => {
+            setParticipantStatus('連線失敗（請確認主辦人頁面開啟中）', 'bg-rose-500');
+            showToast(`無法連線：${err.type || '網路受限'}`, 'error');
+          });
+        } catch (e) {
+          setParticipantStatus('連線初始化失敗', 'bg-rose-500');
+        }
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 12. EVENT LISTENERS BINDING                                         */
+      /* ------------------------------------------------------------------- */
+      function bindHostEvents() {
+        // Display mode buttons
+        document.querySelectorAll('.display-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.displayMode = btn.dataset.displayMode;
+            renderHostUI();
+          });
+        });
+
+        // Retention rule toggle
+        document.getElementById('retentionToggleBtn').addEventListener('click', () => {
+          state.retentionMode = state.retentionMode === 'burn' ? 'keep' : 'burn';
+          renderHostUI();
+        });
+
+        // Animation style
+        document.getElementById('animStyleSelect').addEventListener('change', (e) => {
+          state.animStyle = e.target.value;
+          saveState();
+        });
+
+        // Sound toggle
+        document.getElementById('hostSoundToggleBtn').addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          if (state.soundEnabled) SoundEngine.playTick(700, 0.05, 0.1);
+          renderHostUI();
+        });
+
+        // Draw buttons
+        document.getElementById('drawTruthBtn').addEventListener('click', () => hostTriggerDraw('truth'));
+        document.getElementById('drawDareBtn').addEventListener('click', () => hostTriggerDraw('dare'));
+
+        // Reveal overlay buttons
+        document.getElementById('revealBackBtn').addEventListener('click', hostCloseDrawOverlay);
+        document.getElementById('revealDrawAgainBtn').addEventListener('click', () => {
+          hostTriggerDraw(lastDrawnType);
+        });
+
+        // Question Drawer
+        const qBackdrop = document.getElementById('questionDrawerBackdrop');
+        document.getElementById('openQuestionDrawerBtn').addEventListener('click', () => qBackdrop.classList.remove('hidden'));
+        document.getElementById('closeQuestionDrawerBtn').addEventListener('click', () => qBackdrop.classList.add('hidden'));
+        qBackdrop.addEventListener('click', (e) => {
+          if (e.target === qBackdrop) qBackdrop.classList.add('hidden');
+        });
+
+        // Add questions helper (Enter / Shift+Enter creates newlines; Ctrl/Cmd+Enter or button submits)
+        function addLinesFromTextarea(type, textareaEl) {
+          const lines = textareaEl.value
+            .split(/\r?\n/)
+            .map(s => s.trim())
+            .filter(Boolean);
+          if (!lines.length) {
+            showToast('請先輸入至少一行題目', 'warn');
+            return;
+          }
+          const targetArr = type === 'truth' ? state.truths : state.dares;
+          lines.forEach(text => targetArr.push({ id: uid(), text }));
+          textareaEl.value = '';
+          showToast(`已新增 ${lines.length} 題${type === 'truth' ? '真心話' : '大冒險'}！`, 'success');
+          renderHostUI();
+        }
+
+        const truthTa = document.getElementById('truthTextarea');
+        const dareTa = document.getElementById('dareTextarea');
+
+        document.getElementById('addTruthBtn').addEventListener('click', () => addLinesFromTextarea('truth', truthTa));
+        document.getElementById('addDareBtn').addEventListener('click', () => addLinesFromTextarea('dare', dareTa));
+
+        truthTa.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            addLinesFromTextarea('truth', truthTa);
+          }
+        });
+        dareTa.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            addLinesFromTextarea('dare', dareTa);
+          }
+        });
+
+        // Load sample questions
+        function loadSamples() {
+          SAMPLE_TRUTHS.forEach(text => state.truths.push({ id: uid(), text }));
+          SAMPLE_DARES.forEach(text => state.dares.push({ id: uid(), text }));
+          showToast('已載入 10 題真心話與 10 題大冒險！', 'success');
+          renderHostUI();
+        }
+        document.getElementById('loadSampleBtn').addEventListener('click', loadSamples);
+        document.getElementById('quickLoadSampleBtn').addEventListener('click', loadSamples);
+
+        // Privacy mask toggle
+        document.getElementById('privacyMaskListBtn').addEventListener('click', () => {
+          state.privacyMaskList = !state.privacyMaskList;
+          renderHostUI();
+        });
+
+        // Clear buttons
+        document.getElementById('clearTruthBtn').addEventListener('click', () => {
+          if (!state.truths.length) return;
+          state.truths = [];
+          showToast('已清空真心話題庫', 'info');
+          renderHostUI();
+        });
+        document.getElementById('clearDareBtn').addEventListener('click', () => {
+          if (!state.dares.length) return;
+          state.dares = [];
+          showToast('已清空大冒險題庫', 'info');
+          renderHostUI();
+        });
+
+        // History Drawer
+        const hBackdrop = document.getElementById('historyDrawerBackdrop');
+        document.getElementById('openHistoryDrawerBtn').addEventListener('click', () => hBackdrop.classList.remove('hidden'));
+        document.getElementById('closeHistoryDrawerBtn').addEventListener('click', () => hBackdrop.classList.add('hidden'));
+        hBackdrop.addEventListener('click', (e) => {
+          if (e.target === hBackdrop) hBackdrop.classList.add('hidden');
+        });
+
+        document.getElementById('restoreAllHistoryBtn').addEventListener('click', () => {
+          let count = 0;
+          state.history.forEach(item => {
+            if (item.burned) {
+              item.burned = false;
+              if (item.type === 'truth') state.truths.push({ id: uid(), text: item.text });
+              else state.dares.push({ id: uid(), text: item.text });
+              count++;
+            }
+          });
+          if (count > 0) {
+            showToast(`已將 ${count} 題放回題庫`, 'success');
+            renderHostUI();
+          }
+        });
+
+        // QR Code Modal
+        const qrModal = document.getElementById('qrModalBackdrop');
+        document.getElementById('qrWidget').addEventListener('click', () => qrModal.classList.remove('hidden'));
+        document.getElementById('closeQrModalBtn').addEventListener('click', () => qrModal.classList.add('hidden'));
+        qrModal.addEventListener('click', (e) => {
+          if (e.target === qrModal) qrModal.classList.add('hidden');
+        });
+        document.getElementById('copyJoinUrlBtn').addEventListener('click', () => {
+          copyTextToClipboard(document.getElementById('joinUrlDisplay').textContent);
+        });
+        document.getElementById('hostReconnectPeerBtn').addEventListener('click', () => {
+          showToast('正在重新建立房間連線...', 'info');
+          initHostPeer();
+        });
+      }
+
+      function bindParticipantEvents() {
+        document.getElementById('pSoundToggleBtn').addEventListener('click', (e) => {
+          state.soundEnabled = !state.soundEnabled;
+          e.target.textContent = state.soundEnabled ? '🔊' : '🔇';
+          if (state.soundEnabled) SoundEngine.playTick(700, 0.05, 0.1);
+        });
+
+        document.getElementById('pReconnectBtn').addEventListener('click', () => {
+          initParticipantPeer();
+        });
+
+        // Emoji Cheer Buttons
+        document.querySelectorAll('.p-emoji-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const emoji = btn.dataset.emoji;
+            spawnFloatingEmoji(emoji);
+            if (participantConn && participantConn.open) {
+              participantConn.send({ kind: 'EMOJI_CHEER', emoji });
+            }
+          });
+        });
+
+        // History Drawer
+        const hBackdrop = document.getElementById('historyDrawerBackdrop');
+        document.getElementById('pOpenHistoryBtn').addEventListener('click', () => hBackdrop.classList.remove('hidden'));
+        document.getElementById('closeHistoryDrawerBtn').addEventListener('click', () => hBackdrop.classList.add('hidden'));
+        hBackdrop.addEventListener('click', (e) => {
+          if (e.target === hBackdrop) hBackdrop.classList.add('hidden');
+        });
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 13. BOOTSTRAP APPLICATION                                           */
+      /* ------------------------------------------------------------------- */
+      window.addEventListener('load', () => {
+        Confetti.init();
+
+        if (isParticipant) {
+          document.getElementById('participantView').classList.remove('hidden');
+          bindParticipantEvents();
+          initParticipantPeer();
+        } else {
+          loadState();
+          document.getElementById('hostView').classList.remove('hidden');
+          bindHostEvents();
+          renderHostUI();
+          initHostPeer();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
