@@ -58,7 +58,7 @@
       min-height: 100vh;
     }
 
-    /* Ambient Midnight Lounge Background */
+    /* Ambient Cyber-Lounge Neon Background */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -73,7 +73,7 @@
 
     /* Glassmorphism Panels */
     .glass-panel {
-      background: rgba(15, 20, 38, 0.68);
+      background: rgba(15, 20, 38, 0.72);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -82,19 +82,19 @@
 
     .glass-pill-truth {
       background: rgba(0, 240, 255, 0.1);
-      border: 1px solid rgba(0, 240, 255, 0.42);
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
       backdrop-filter: blur(8px);
     }
 
     .glass-pill-dare {
       background: rgba(255, 42, 133, 0.1);
-      border: 1px solid rgba(255, 42, 133, 0.42);
-      box-shadow: 0 0 18px rgba(255, 42, 133, 0.2);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.22);
       backdrop-filter: blur(8px);
     }
 
-    /* Neon Glow Buttons */
+    /* Neon Glow Draw Buttons */
     .btn-truth {
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(0, 120, 255, 0.35));
       border: 2px solid rgba(0, 240, 255, 0.75);
@@ -123,7 +123,7 @@
       transform: translateY(1px) scale(0.98);
     }
 
-    /* Floating Stage Pills Animation */
+    /* Floating Stage Bubbles Animation */
     @keyframes floatDrift {
       0%   { transform: translate(0px, 0px) rotate(0deg); }
       25%  { transform: translate(var(--dx1), var(--dy1)) rotate(1.5deg); }
@@ -207,7 +207,7 @@
       animation: cardVibrate 0.14s linear infinite;
     }
 
-    /* Roulette Pulse */
+    /* Roulette Heartbeat Pulse */
     @keyframes heartbeatPulse {
       0%   { transform: scale(1); }
       25%  { transform: scale(1.08); }
@@ -216,6 +216,12 @@
     }
     .heartbeat-hit {
       animation: heartbeatPulse 0.32s ease-out;
+    }
+
+    /* Blur privacy mask for question lists */
+    .masked-blur {
+      filter: blur(5px);
+      user-select: none;
     }
 
     /* Custom Scrollbar */
@@ -234,7 +240,7 @@
       background: rgba(148, 163, 184, 0.6);
     }
 
-    /* QR Code white frame fix */
+    /* QR Code container centering */
     #miniQrContainer img, #miniQrContainer canvas,
     #largeQrContainer img, #largeQrContainer canvas {
       display: block;
@@ -251,7 +257,7 @@
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[90]"></canvas>
 
   <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[90%] max-w-md items-center"></div>
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[110] flex flex-col gap-2 pointer-events-none w-[90%] max-w-md items-center"></div>
 
   <!-- ===================================================================== -->
   <!-- 1. HOST / PROJECTOR VIEW                                              -->
@@ -277,7 +283,7 @@
           </span>
         </div>
 
-        <!-- Controls Group -->
+        <!-- Stage Controls Group -->
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <!-- Display Mode Selector -->
           <div class="flex items-center bg-slate-900/80 border border-white/10 rounded-xl p-0.5 text-xs">
@@ -303,14 +309,10 @@
             🔊 音效開
           </button>
 
-          <!-- Question Manager Drawer Button -->
-          <button id="openQuestionDrawerBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-neonCyan/20 hover:bg-neonCyan/30 border border-neonCyan/50 text-cyan-100 transition">
+          <!-- Question Bank & History Manager Button -->
+          <button id="openQuestionModalBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-neonCyan/20 hover:bg-neonCyan/30 border border-neonCyan/50 text-cyan-100 transition flex items-center gap-1.5">
             📝 題庫管理
-          </button>
-
-          <!-- History Drawer Button -->
-          <button id="openHistoryDrawerBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 transition">
-            📜 已抽紀錄 <span id="historyCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-white/15 text-[10px]">0</span>
+            <span id="headerHistoryBadge" class="px-1.5 py-0.5 rounded-full bg-black/40 text-[10px] text-amber-300" title="已抽紀錄數">已抽 0</span>
           </button>
         </div>
       </div>
@@ -337,7 +339,7 @@
           <!-- Draw Truth Button -->
           <button id="drawTruthBtn" class="btn-truth group relative rounded-3xl p-7 sm:p-10 flex flex-col items-center justify-center gap-3 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
             <span class="text-4xl sm:text-5xl group-hover:scale-110 transition-transform">💬</span>
-            <span class="text-2xl sm:text-3xl font-black tracking-wider text-white">抽真心話</span>
+            <span class="text-2xl sm:text-3xl font-black tracking-wider text-white">真心話</span>
             <span class="px-3.5 py-1 rounded-full bg-black/40 border border-neonCyan/40 text-xs sm:text-sm font-bold text-cyan-200">
               剩餘 <span id="truthCountDisplay" class="text-base text-white">0</span> 題
             </span>
@@ -346,7 +348,7 @@
           <!-- Draw Dare Button -->
           <button id="drawDareBtn" class="btn-dare group relative rounded-3xl p-7 sm:p-10 flex flex-col items-center justify-center gap-3 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
             <span class="text-4xl sm:text-5xl group-hover:scale-110 transition-transform">🔥</span>
-            <span class="text-2xl sm:text-3xl font-black tracking-wider text-white">抽大冒險</span>
+            <span class="text-2xl sm:text-3xl font-black tracking-wider text-white">大冒險</span>
             <span class="px-3.5 py-1 rounded-full bg-black/40 border border-neonMagenta/40 text-xs sm:text-sm font-bold text-pink-200">
               剩餘 <span id="dareCountDisplay" class="text-base text-white">0</span> 題
             </span>
@@ -369,7 +371,7 @@
         <div id="miniQrContainer" class="w-[88px] h-[88px] flex items-center justify-center text-[10px] text-slate-500">產生中...</div>
       </div>
       <div class="text-center leading-tight">
-        <div class="text-[11px] font-bold text-white group-hover:text-neonCyan transition">📱 掃碼同步觀看</div>
+        <div class="text-[11px] font-bold text-white group-hover:text-neonCyan transition">📱 掃碼同步觀戰</div>
         <div id="qrWidgetSubtext" class="text-[10px] text-slate-400 font-mono">點擊放大</div>
       </div>
     </div>
@@ -402,7 +404,7 @@
       </div>
     </header>
 
-    <!-- Participant Main Stage (Read-Only Mirror) -->
+    <!-- Participant Main Stage (Strictly Read-Only Mirror) -->
     <main class="relative flex-1 flex flex-col items-center justify-center px-4 py-6 overflow-hidden">
       <div id="participantFloatingStage" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
 
@@ -427,99 +429,123 @@
       </div>
     </main>
 
-    <!-- Participant Bottom Bar: Live Emoji Cheer & History -->
-    <footer class="glass-panel sticky bottom-0 z-30 px-3 py-3 border-t border-white/10">
+    <!-- Participant Bottom Bar: Live Emoji Cheer -->
+    <footer class="glass-panel sticky bottom-0 z-30 px-4 py-3 border-t border-white/10">
       <div class="max-w-md mx-auto flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button data-emoji="🔥" class="p-emoji-btn w-11 h-11 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-xl transition flex items-center justify-center">🔥</button>
-          <button data-emoji="😱" class="p-emoji-btn w-11 h-11 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-xl transition flex items-center justify-center">😱</button>
-          <button data-emoji="😂" class="p-emoji-btn w-11 h-11 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-xl transition flex items-center justify-center">😂</button>
-          <button data-emoji="👏" class="p-emoji-btn w-11 h-11 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-xl transition flex items-center justify-center">👏</button>
+        <span class="text-xs text-slate-400 font-medium">發送應援彈幕：</span>
+        <div class="flex items-center gap-2">
+          <button data-emoji="🔥" class="p-emoji-btn w-12 h-12 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-2xl transition flex items-center justify-center">🔥</button>
+          <button data-emoji="😱" class="p-emoji-btn w-12 h-12 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-2xl transition flex items-center justify-center">😱</button>
+          <button data-emoji="😂" class="p-emoji-btn w-12 h-12 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-2xl transition flex items-center justify-center">😂</button>
+          <button data-emoji="👏" class="p-emoji-btn w-12 h-12 rounded-2xl bg-white/10 active:scale-90 hover:bg-white/20 text-2xl transition flex items-center justify-center">👏</button>
         </div>
-        <button id="pOpenHistoryBtn" class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-100 transition">
-          📜 已抽紀錄 (<span id="pHistoryCount">0</span>)
-        </button>
       </div>
     </footer>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. HOST QUESTION MANAGEMENT DRAWER (Host Only)                        -->
+  <!-- 3. HOST QUESTION BANK & DRAWN HISTORY MODAL (Host Only)               -->
   <!-- ===================================================================== -->
-  <div id="questionDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
-    <div class="w-full max-w-3xl bg-[#0b1020] border-l border-white/15 h-full flex flex-col shadow-2xl">
-      <!-- Drawer Header -->
-      <div class="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+  <div id="questionModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div class="w-full max-w-5xl max-h-[92vh] bg-[#0b1020] border border-white/15 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5 bg-slate-950/50">
         <div>
-          <h3 class="text-lg font-black text-white">📝 主辦人題庫管理</h3>
-          <p class="text-xs text-slate-400">每行代表一題（Enter 或 Shift+Enter 換行，Ctrl+Enter 快速加入）</p>
+          <h3 class="text-lg font-black text-white">📝 主辦人題庫管理與已抽紀錄</h3>
+          <p class="text-xs text-slate-400">每行代表一題（Enter 或 Shift+Enter 換行分隔，Ctrl+Enter 快速加入）</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <button id="loadSampleBtn" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
             ✨ 載入預設範例題庫
           </button>
           <button id="privacyMaskListBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold transition">
             🙈 遮蔽列表文字
           </button>
-          <button id="closeQuestionDrawerBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center">
+          <button id="closeQuestionModalBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center">
             ✕
           </button>
         </div>
       </div>
 
-      <!-- Drawer Body: Two Columns (Truth & Dare) -->
-      <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Truth Column -->
-        <div class="flex flex-col gap-3 bg-cyan-950/20 border border-neonCyan/25 rounded-2xl p-4">
-          <div class="flex items-center justify-between">
-            <h4 class="font-black text-cyan-300 flex items-center gap-1.5">💬 真心話輸入區 <span id="drawerTruthCount" class="text-xs px-2 py-0.5 rounded-full bg-neonCyan/20 text-cyan-100">0</span></h4>
-            <button id="clearTruthBtn" class="text-xs text-slate-400 hover:text-rose-400 transition">清空全部</button>
+      <!-- Modal Scrollable Body -->
+      <div class="flex-1 overflow-y-auto p-5 flex flex-col gap-6">
+        <!-- Active Pools Grid (Truth & Dare) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Truth Column -->
+          <div class="flex flex-col gap-3 bg-cyan-950/20 border border-neonCyan/25 rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-black text-cyan-300 flex items-center gap-1.5">
+                💬 真心話 (Truth)
+                <span id="drawerTruthCount" class="text-xs px-2 py-0.5 rounded-full bg-neonCyan/20 text-cyan-100">0</span>
+              </h4>
+              <button id="clearTruthBtn" class="text-xs text-slate-400 hover:text-rose-400 transition">清空真心話</button>
+            </div>
+            <textarea id="truthTextarea" rows="3" placeholder="輸入真心話題目...&#10;每換一行代表一題，可一次貼上多行"
+              class="w-full rounded-xl bg-slate-950/80 border border-neonCyan/30 focus:border-neonCyan p-3 text-sm text-white placeholder-slate-500 outline-none resize-y"></textarea>
+            <button id="addTruthBtn" class="w-full py-2.5 rounded-xl bg-neonCyan/20 hover:bg-neonCyan/35 border border-neonCyan/60 text-cyan-100 font-bold text-sm transition">
+              ＋ 批次加入真心話
+            </button>
+            <div id="truthListContainer" class="min-h-[120px] max-h-[240px] overflow-y-auto flex flex-col gap-2 pr-1"></div>
           </div>
-          <textarea id="truthTextarea" rows="4" placeholder="輸入真心話題目...&#10;換行即可輸入下一題&#10;例如：你最近一次說謊是什麼時候？"
-            class="w-full rounded-xl bg-slate-950/80 border border-neonCyan/30 focus:border-neonCyan p-3 text-sm text-white placeholder-slate-500 outline-none resize-y"></textarea>
-          <button id="addTruthBtn" class="w-full py-2.5 rounded-xl bg-neonCyan/20 hover:bg-neonCyan/35 border border-neonCyan/60 text-cyan-100 font-bold text-sm transition">
-            ＋ 加入真心話題庫
-          </button>
-          <div id="truthListContainer" class="flex-1 min-h-[160px] max-h-[340px] overflow-y-auto flex flex-col gap-2 pr-1"></div>
+
+          <!-- Dare Column -->
+          <div class="flex flex-col gap-3 bg-pink-950/20 border border-neonMagenta/25 rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-black text-pink-300 flex items-center gap-1.5">
+                🔥 大冒險 (Dare)
+                <span id="drawerDareCount" class="text-xs px-2 py-0.5 rounded-full bg-neonMagenta/20 text-pink-100">0</span>
+              </h4>
+              <button id="clearDareBtn" class="text-xs text-slate-400 hover:text-rose-400 transition">清空大冒險</button>
+            </div>
+            <textarea id="dareTextarea" rows="3" placeholder="輸入大冒險題目...&#10;每換一行代表一題，可一次貼上多行"
+              class="w-full rounded-xl bg-slate-950/80 border border-neonMagenta/30 focus:border-neonMagenta p-3 text-sm text-white placeholder-slate-500 outline-none resize-y"></textarea>
+            <button id="addDareBtn" class="w-full py-2.5 rounded-xl bg-neonMagenta/20 hover:bg-neonMagenta/35 border border-neonMagenta/60 text-pink-100 font-bold text-sm transition">
+              ＋ 批次加入大冒險
+            </button>
+            <div id="dareListContainer" class="min-h-[120px] max-h-[240px] overflow-y-auto flex flex-col gap-2 pr-1"></div>
+          </div>
         </div>
 
-        <!-- Dare Column -->
-        <div class="flex flex-col gap-3 bg-pink-950/20 border border-neonMagenta/25 rounded-2xl p-4">
-          <div class="flex items-center justify-between">
-            <h4 class="font-black text-pink-300 flex items-center gap-1.5">🔥 大冒險輸入區 <span id="drawerDareCount" class="text-xs px-2 py-0.5 rounded-full bg-neonMagenta/20 text-pink-100">0</span></h4>
-            <button id="clearDareBtn" class="text-xs text-slate-400 hover:text-rose-400 transition">清空全部</button>
+        <!-- Drawn History Section -->
+        <div class="bg-slate-900/60 border border-white/15 rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <h4 class="font-black text-amber-300">📜 已抽紀錄 (Drawn History)</h4>
+              <span id="modalHistoryCount" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-bold">0</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="restoreAllHistoryBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
+                ↩️ 全部放回題庫
+              </button>
+              <button id="clearHistoryBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
+                🗑️ 清除已抽紀錄
+              </button>
+            </div>
           </div>
-          <textarea id="dareTextarea" rows="4" placeholder="輸入大冒險題目...&#10;換行即可輸入下一題&#10;例如：用性感語氣唸出上一則手機簡訊"
-            class="w-full rounded-xl bg-slate-950/80 border border-neonMagenta/30 focus:border-neonMagenta p-3 text-sm text-white placeholder-slate-500 outline-none resize-y"></textarea>
-          <button id="addDareBtn" class="w-full py-2.5 rounded-xl bg-neonMagenta/20 hover:bg-neonMagenta/35 border border-neonMagenta/60 text-pink-100 font-bold text-sm transition">
-            ＋ 加入大冒險題庫
-          </button>
-          <div id="dareListContainer" class="flex-1 min-h-[160px] max-h-[340px] overflow-y-auto flex flex-col gap-2 pr-1"></div>
+          <div id="historyListContainer" class="max-h-[240px] overflow-y-auto flex flex-col gap-2 pr-1"></div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 4. HISTORY DRAWER (Shared UI for Host & Participant)                  -->
+  <!-- 4. CUSTOM CONFIRMATION MODAL (No Native alert/confirm)                -->
   <!-- ===================================================================== -->
-  <div id="historyDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
-    <div class="w-full max-w-md bg-[#0b1020] border-l border-white/15 h-full flex flex-col shadow-2xl">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-black text-white">📜 已抽題目紀錄</h3>
-          <p class="text-xs text-slate-400">查看本場次已抽出的題目</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="restoreAllHistoryBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
-            ↩️ 全部放回
-          </button>
-          <button id="closeHistoryDrawerBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center">
-            ✕
-          </button>
-        </div>
+  <div id="confirmModalBackdrop" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full border border-rose-400/40 shadow-2xl text-center">
+      <div class="text-4xl mb-3">⚠️</div>
+      <h3 id="confirmModalTitle" class="text-lg font-black text-white mb-2">確定要清除嗎？</h3>
+      <p id="confirmModalDesc" class="text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
+        此操作將永久清空所有已抽紀錄，且無法復原。
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-bold text-sm transition">
+          取消
+        </button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shadow-lg">
+          確定清除
+        </button>
       </div>
-      <div id="historyListContainer" class="flex-1 overflow-y-auto p-4 flex flex-col gap-2.5"></div>
     </div>
   </div>
 
@@ -529,11 +555,16 @@
   <div id="qrModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full border border-white/20 text-center relative">
       <button id="closeQrModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center">✕</button>
-      <h3 class="text-2xl font-black text-white mb-1">📱 手機掃碼同步參與</h3>
-      <p class="text-xs text-slate-300 mb-5">掃描後可同步觀看抽籤動畫並發送應援表情（題目僅由主辦人新增）</p>
+      <h3 class="text-2xl font-black text-white mb-1">📱 手機掃碼同步觀戰</h3>
+      <p class="text-xs text-slate-300 mb-4">掃描後可同步觀看抽籤演出並發送應援表情（題目僅由主辦人管理）</p>
+
+      <div class="flex items-center justify-center gap-2 mb-4">
+        <span id="qrModalRoomId" class="text-xs font-mono px-3 py-1 rounded-full bg-white/10 border border-white/15 text-cyan-200">房號：---</span>
+        <span id="qrModalPeerCount" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">👥 0 人在線</span>
+      </div>
 
       <div class="bg-white p-4 rounded-2xl inline-block shadow-[0_0_40px_rgba(0,240,255,0.25)] mb-4">
-        <div id="largeQrContainer" class="w-[260px] h-[260px] flex items-center justify-center text-slate-500 text-sm">載入中...</div>
+        <div id="largeQrContainer" class="w-[250px] h-[250px] flex items-center justify-center text-slate-500 text-sm">載入中...</div>
       </div>
 
       <div class="text-xs font-mono text-slate-300 bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2 mb-3 break-all" id="joinUrlDisplay">
@@ -546,7 +577,7 @@
 
       <div class="flex items-center justify-center gap-2.5">
         <button id="copyJoinUrlBtn" class="flex-1 py-2.5 rounded-xl bg-neonCyan/20 hover:bg-neonCyan/35 border border-neonCyan/50 text-cyan-100 font-bold text-sm transition">
-          📋 複製連結
+          📋 複製加入連結
         </button>
         <button id="hostReconnectPeerBtn" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-bold text-sm transition">
           🔄 重新連線
@@ -562,9 +593,8 @@
     <!-- Rotating Spotlight Rays (shown on reveal) -->
     <div id="revealSpotlight" class="hidden spotlight-rays"></div>
 
-    <!-- Stage 1: Animation Container -->
+    <!-- Stage 1: Suspense Animation Container -->
     <div id="drawAnimStage" class="relative z-10 w-full max-w-2xl flex flex-col items-center justify-center">
-      <!-- Category Header during draw -->
       <div id="drawAnimBadge" class="mb-6 px-5 py-1.5 rounded-full text-sm font-black tracking-widest uppercase border">
         抽籤中...
       </div>
@@ -582,13 +612,11 @@
       <!-- 1B. Card Flip Burst View -->
       <div id="cardFlipBox" class="hidden perspective-1200 w-72 sm:w-80 h-96">
         <div id="card3dInner" class="card-3d-inner relative w-full h-full">
-          <!-- Card Front (Back of Mystery Card) -->
           <div id="cardFaceFront" class="card-face absolute inset-0 rounded-3xl glass-panel border-2 flex flex-col items-center justify-center p-6 text-center shadow-2xl">
             <div class="text-6xl mb-4" id="cardFrontIcon">🃏</div>
             <div class="text-xl font-black tracking-widest text-white" id="cardFrontLabel">洗牌鎖定中...</div>
-            <div class="mt-3 text-xs text-slate-300" id="cardFrontSub">命運即將揭曉</div>
+            <div class="mt-3 text-xs text-slate-300">命運即將揭曉</div>
           </div>
-          <!-- Card Back (Revealed Face) -->
           <div id="cardFaceBack" class="card-face card-face-back absolute inset-0 rounded-3xl glass-panel border-2 flex flex-col items-center justify-center p-6 text-center shadow-2xl">
             <div class="text-sm font-bold tracking-widest uppercase mb-3" id="cardBackCategory">揭曉</div>
             <div class="text-2xl font-black text-white leading-snug" id="cardBackText"></div>
@@ -653,7 +681,7 @@
       /* ------------------------------------------------------------------- */
       /* 1. SAMPLE DATA & STATE MANAGEMENT                                   */
       /* ------------------------------------------------------------------- */
-      const STORAGE_KEY = 'tod_live_party_state_v1';
+      const STORAGE_KEY = 'tod_live_party_state_v2';
 
       const SAMPLE_TRUTHS = [
         '你最近一次說謊是什麼時候？對誰說了什麼？',
@@ -685,11 +713,10 @@
       const targetRoomId = urlParams.get('room');
       const isParticipant = Boolean(targetRoomId);
 
-      // Core Game State (Host is source of truth)
       let state = {
-        truths: [],       // Array of { id, text }
-        dares: [],        // Array of { id, text }
-        history: [],      // Array of { id, type, text, time, burned }
+        truths: [],                  // Array of { id, text }
+        dares: [],                   // Array of { id, text }
+        history: [],                 // Array of { id, type, text, time }
         displayMode: 'float-masked', // 'float-open' | 'float-masked' | 'hidden'
         retentionMode: 'burn',       // 'burn' | 'keep'
         animStyle: 'slot',           // 'slot' | 'card' | 'roulette'
@@ -697,13 +724,14 @@
         privacyMaskList: false
       };
 
-      // Runtime flags
+      // Runtime variables
       let isDrawing = false;
       let lastDrawnType = 'truth';
       let peer = null;
       let hostRoomId = '';
-      let hostConnections = new Map(); // peerId -> DataConnection
+      let hostConnections = new Map();
       let participantConn = null;
+      let pendingConfirmCallback = null;
 
       /* ------------------------------------------------------------------- */
       /* 2. WEB AUDIO API SOUND ENGINE (Zero External Audio Files)           */
@@ -735,6 +763,23 @@
           gain.connect(this.ctx.destination);
           osc.start(now);
           osc.stop(now + duration);
+        },
+        playPop() {
+          if (!state.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.07);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
         },
         playHeartbeat() {
           if (!state.soundEnabled) return;
@@ -785,7 +830,6 @@
           this.init();
           if (!this.ctx) return;
           const now = this.ctx.currentTime;
-          // Bright celebratory chord arpeggio (C5, E5, G5, C6)
           const notes = [523.25, 659.25, 783.99, 1046.5];
           notes.forEach((freq, i) => {
             const osc = this.ctx.createOscillator();
@@ -876,7 +920,7 @@
       };
 
       /* ------------------------------------------------------------------- */
-      /* 4. UTILITY HELPERS                                                  */
+      /* 4. UTILITY HELPERS & CUSTOM CONFIRMATION MODAL                      */
       /* ------------------------------------------------------------------- */
       function uid() {
         return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
@@ -901,12 +945,25 @@
         }, 2600);
       }
 
-      function spawnFloatingEmoji(emoji) {
+      function openConfirmModal(title, desc, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalDesc').textContent = desc;
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirmModalBackdrop').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmCallback = null;
+        document.getElementById('confirmModalBackdrop').classList.add('hidden');
+      }
+
+      function spawnFloatingEmoji(emoji, playSound = false) {
         const el = document.createElement('div');
         el.className = 'emoji-float';
         el.textContent = emoji;
         el.style.left = (12 + Math.random() * 76) + 'vw';
         document.body.appendChild(el);
+        if (playSound) SoundEngine.playPop();
         setTimeout(() => el.remove(), 2700);
       }
 
@@ -961,7 +1018,6 @@
         containerEl.innerHTML = '';
         if (displayMode === 'hidden' || !items.length) return;
 
-        // Limit max floating pills to 24 for smooth 60fps performance
         const displayItems = items.slice(0, 24);
         displayItems.forEach((item, idx) => {
           const pill = document.createElement('div');
@@ -970,14 +1026,12 @@
             isTruth ? 'glass-pill-truth text-cyan-100' : 'glass-pill-dare text-pink-100'
           }`;
 
-          // Position nicely around edges/background so center remains readable
           const topPct = 8 + ((idx * 17) % 78);
           const leftPct = 4 + ((idx * 29) % 82);
           pill.style.top = `${topPct}%`;
           pill.style.left = `${leftPct}%`;
           pill.style.opacity = '0.78';
 
-          // Random gentle drift vectors
           const r = () => `${(Math.random() - 0.5) * 55}px`;
           pill.style.setProperty('--dx1', r());
           pill.style.setProperty('--dy1', r());
@@ -995,16 +1049,16 @@
       function buildStageItemsForSync() {
         const items = [];
         if (state.displayMode === 'hidden') return items;
-        state.truths.forEach((t, i) => {
+        state.truths.forEach((t) => {
           items.push({
             type: 'truth',
-            label: state.displayMode === 'float-open' ? `💬 ${t.text}` : `💬 真心話 #${i + 1}`
+            label: state.displayMode === 'float-open' ? `💬 ${t.text}` : `💬 神祕真心話 ?`
           });
         });
-        state.dares.forEach((d, i) => {
+        state.dares.forEach((d) => {
           items.push({
             type: 'dare',
-            label: state.displayMode === 'float-open' ? `🔥 ${d.text}` : `🔥 大冒險 #${i + 1}`
+            label: state.displayMode === 'float-open' ? `🔥 ${d.text}` : `🔥 神祕大冒險 ?`
           });
         });
         return items;
@@ -1021,7 +1075,8 @@
         document.getElementById('dareCountDisplay').textContent = state.dares.length;
         document.getElementById('drawerTruthCount').textContent = state.truths.length;
         document.getElementById('drawerDareCount').textContent = state.dares.length;
-        document.getElementById('historyCountBadge').textContent = state.history.length;
+        document.getElementById('modalHistoryCount').textContent = state.history.length;
+        document.getElementById('headerHistoryBadge').textContent = `已抽 ${state.history.length}`;
 
         // Empty prompt
         const emptyPrompt = document.getElementById('emptyPoolPrompt');
@@ -1072,19 +1127,17 @@
         const stageItems = buildStageItemsForSync();
         renderFloatingStage(document.getElementById('hostFloatingStage'), stageItems, state.displayMode);
 
-        // Drawer Lists
-        renderDrawerList('truth', state.truths, document.getElementById('truthListContainer'));
-        renderDrawerList('dare', state.dares, document.getElementById('dareListContainer'));
-
-        // History list
-        renderHistoryList(state.history, true);
+        // Active Lists & Drawn History inside Modal
+        renderActiveList('truth', state.truths, document.getElementById('truthListContainer'));
+        renderActiveList('dare', state.dares, document.getElementById('dareListContainer'));
+        renderHistoryList();
 
         // Save & Broadcast to connected participants
         saveState();
         broadcastStateSync();
       }
 
-      function renderDrawerList(type, list, container) {
+      function renderActiveList(type, list, container) {
         container.innerHTML = '';
         if (!list.length) {
           container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">尚無題目，請在上方輸入後加入</div>`;
@@ -1093,80 +1146,100 @@
         list.forEach((item, idx) => {
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-slate-200';
+
           const textSpan = document.createElement('span');
-          textSpan.className = 'break-words flex-1';
-          textSpan.textContent = state.privacyMaskList
-            ? `${type === 'truth' ? '真心話' : '大冒險'} #${idx + 1}（已遮蔽）`
-            : `${idx + 1}. ${item.text}`;
+          textSpan.className = `break-words flex-1 ${state.privacyMaskList ? 'masked-blur' : ''}`;
+          textSpan.textContent = `${idx + 1}. ${item.text}`;
+
           const delBtn = document.createElement('button');
           delBtn.className = 'w-6 h-6 rounded-lg bg-white/5 hover:bg-rose-500/30 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0 transition';
+          delBtn.title = '刪除此題';
           delBtn.textContent = '×';
           delBtn.onclick = () => {
             if (type === 'truth') state.truths = state.truths.filter(x => x.id !== item.id);
             else state.dares = state.dares.filter(x => x.id !== item.id);
             renderHostUI();
           };
+
           row.appendChild(textSpan);
           row.appendChild(delBtn);
           container.appendChild(row);
         });
       }
 
-      function renderHistoryList(historyArr, canRestore) {
+      function renderHistoryList() {
         const container = document.getElementById('historyListContainer');
         const restoreAllBtn = document.getElementById('restoreAllHistoryBtn');
+        const clearAllBtn = document.getElementById('clearHistoryBtn');
         container.innerHTML = '';
 
-        const hasBurned = historyArr.some(h => h.burned);
-        if (canRestore && hasBurned) {
-          restoreAllBtn.classList.remove('hidden');
-        } else {
-          restoreAllBtn.classList.add('hidden');
-        }
+        const hasHistory = state.history.length > 0;
+        restoreAllBtn.disabled = !hasHistory;
+        clearAllBtn.disabled = !hasHistory;
 
-        if (!historyArr.length) {
-          container.innerHTML = `<div class="text-sm text-slate-500 text-center py-12">尚未抽出任何題目</div>`;
+        if (!hasHistory) {
+          container.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">目前沒有任何已抽紀錄</div>`;
           return;
         }
 
-        historyArr.forEach(item => {
+        state.history.forEach(item => {
           const isTruth = item.type === 'truth';
-          const card = document.createElement('div');
-          card.className = `p-3.5 rounded-2xl border ${
-            isTruth ? 'bg-cyan-950/25 border-neonCyan/30' : 'bg-pink-950/25 border-neonMagenta/30'
+          const row = document.createElement('div');
+          row.className = `flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border ${
+            isTruth ? 'bg-cyan-950/20 border-neonCyan/25' : 'bg-pink-950/20 border-neonMagenta/25'
           }`;
-          card.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${
-                isTruth ? 'bg-neonCyan/20 text-cyan-200' : 'bg-neonMagenta/20 text-pink-200'
-              }">${isTruth ? '💬 真心話' : '🔥 大冒險'}</span>
-              <span class="text-[11px] text-slate-400 font-mono">${item.time}</span>
-            </div>
-            <div class="text-sm font-bold text-white break-words mb-2">${escapeHtml(item.text)}</div>
-          `;
-          if (canRestore && item.burned) {
-            const btn = document.createElement('button');
-            btn.className = 'text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-bold transition';
-            btn.textContent = '↩️ 放回題庫';
-            btn.onclick = () => {
-              item.burned = false;
-              if (isTruth) state.truths.push({ id: uid(), text: item.text });
-              else state.dares.push({ id: uid(), text: item.text });
-              showToast('已將題目放回題庫', 'success');
-              renderHostUI();
-            };
-            card.appendChild(btn);
-          }
-          container.appendChild(card);
-        });
-      }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+          const badge = document.createElement('span');
+          badge.className = `text-[11px] font-black px-2 py-0.5 rounded-full shrink-0 ${
+            isTruth ? 'bg-neonCyan/20 text-cyan-200' : 'bg-neonMagenta/20 text-pink-200'
+          }`;
+          badge.textContent = isTruth ? '💬 真心話' : '🔥 大冒險';
+
+          const textEl = document.createElement('span');
+          textEl.className = `text-xs sm:text-sm font-medium text-slate-100 break-words flex-1 ${state.privacyMaskList ? 'masked-blur' : ''}`;
+          textEl.textContent = item.text;
+
+          left.appendChild(badge);
+          left.appendChild(textEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5 shrink-0';
+
+          const timeTag = document.createElement('span');
+          timeTag.className = 'text-[10px] text-slate-400 font-mono mr-1 hidden sm:inline';
+          timeTag.textContent = item.time;
+
+          const restoreBtn = document.createElement('button');
+          restoreBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition';
+          restoreBtn.textContent = '放回';
+          restoreBtn.onclick = () => {
+            if (isTruth) state.truths.push({ id: uid(), text: item.text });
+            else state.dares.push({ id: uid(), text: item.text });
+            state.history = state.history.filter(h => h.id !== item.id);
+            showToast('已將題目放回待抽題庫', 'success');
+            renderHostUI();
+          };
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 text-xs font-bold transition';
+          delBtn.textContent = '刪除';
+          delBtn.onclick = () => {
+            state.history = state.history.filter(h => h.id !== item.id);
+            showToast('已刪除該筆紀錄', 'info');
+            renderHostUI();
+          };
+
+          actions.appendChild(timeTag);
+          actions.appendChild(restoreBtn);
+          actions.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          container.appendChild(row);
+        });
       }
 
       /* ------------------------------------------------------------------- */
@@ -1184,7 +1257,6 @@
         const cardBox = document.getElementById('cardFlipBox');
         const rouletteBox = document.getElementById('rouletteBox');
 
-        // Reset visibility
         overlay.classList.remove('hidden');
         animStage.classList.remove('hidden');
         revealStage.classList.add('hidden');
@@ -1227,7 +1299,6 @@
         function nextTick() {
           step++;
           const progress = step / totalSteps;
-          // Cubic ease-out delay: starts at 45ms, slows down to ~360ms
           const delay = 45 + Math.pow(progress, 3) * 320;
           const displayText = step === totalSteps ? finalText : pool[step % pool.length];
           reelText.textContent = displayText;
@@ -1264,7 +1335,6 @@
         document.getElementById('cardBackCategory').className = `text-sm font-black tracking-widest uppercase mb-3 ${isTruth ? 'text-cyan-300' : 'text-pink-300'}`;
         document.getElementById('cardBackText').textContent = finalText;
 
-        // Rapid shuffle ticks
         let ticks = 0;
         const shuffleInterval = setInterval(() => {
           ticks++;
@@ -1289,7 +1359,6 @@
         document.getElementById('rouletteCenterIcon').textContent = isTruth ? '💬' : '🔥';
         document.getElementById('rouletteCenterText').textContent = '心跳加速中...';
 
-        // Build 12 glowing segments around circle
         ring.innerHTML = '';
         const segCount = 12;
         const nodes = [];
@@ -1375,7 +1444,7 @@
         }`;
 
         qText.textContent = finalText;
-        statusTag.textContent = burned ? '🔥 已從題庫移除（抽後即焚）' : '🔄 已保留於題庫（放回重抽）';
+        statusTag.textContent = burned ? '🔥 已移至已抽紀錄（抽後即焚）' : '🔄 已保留於題庫（放回重抽）';
 
         if (isHostSide) {
           hostActions.classList.remove('hidden');
@@ -1400,7 +1469,7 @@
         if (isDrawing) return;
         const pool = type === 'truth' ? state.truths : state.dares;
         if (!pool.length) {
-          showToast(`目前沒有剩餘的${type === 'truth' ? '真心話' : '大冒險'}題目！請先新增或放回題庫。`, 'warn');
+          showToast(`目前沒有剩餘的${type === 'truth' ? '真心話' : '大冒險'}題目！請至「題庫管理」新增或放回。`, 'warn');
           return;
         }
 
@@ -1409,30 +1478,26 @@
         const chosen = pool[chosenIdx];
         const burned = state.retentionMode === 'burn';
 
-        // Build candidate labels for slot machine (respect privacy if masked/hidden)
         const candidates = pool.map((item, i) =>
           state.displayMode === 'float-open'
             ? item.text
-            : `${type === 'truth' ? '真心話' : '大冒險'} #${i + 1}`
+            : `${type === 'truth' ? '神祕真心話' : '神祕大冒險'} #${i + 1}`
         );
 
-        // Update pool & history
         if (burned) {
           pool.splice(chosenIdx, 1);
+          const now = new Date();
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+          state.history.unshift({
+            id: uid(),
+            type,
+            text: chosen.text,
+            time: timeStr
+          });
         }
-        const now = new Date();
-        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-        state.history.unshift({
-          id: uid(),
-          type,
-          text: chosen.text,
-          time: timeStr,
-          burned
-        });
 
         renderHostUI();
 
-        // Broadcast draw start to all participants
         const payload = {
           kind: 'DRAW_START',
           type,
@@ -1442,8 +1507,6 @@
           burned
         };
         broadcastMessage(payload);
-
-        // Run locally on Host
         runDrawSequence({ ...payload, isHostSide: true });
       }
 
@@ -1470,14 +1533,14 @@
           truthCount: state.truths.length,
           dareCount: state.dares.length,
           displayMode: state.displayMode,
-          stageItems: buildStageItemsForSync(),
-          history: state.history
+          stageItems: buildStageItemsForSync()
         });
       }
 
       function updateHostPeerCount() {
         const count = hostConnections.size;
         document.getElementById('hostPeerCountBadge').textContent = `👥 ${count} 人連線`;
+        document.getElementById('qrModalPeerCount').textContent = `👥 ${count} 人在線`;
         document.getElementById('qrWidgetSubtext').textContent = `${count} 人在線・點擊放大`;
       }
 
@@ -1504,8 +1567,8 @@
 
         new QRCode(large, {
           text: joinUrl,
-          width: 260,
-          height: 260,
+          width: 250,
+          height: 250,
           colorDark: '#070913',
           colorLight: '#ffffff',
           correctLevel: QRCode.CorrectLevel.M
@@ -1513,7 +1576,6 @@
 
         document.getElementById('joinUrlDisplay').textContent = joinUrl;
 
-        // Show helpful warning if running on file:// or localhost
         const warnEl = document.getElementById('localUrlWarning');
         if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
           warnEl.classList.remove('hidden');
@@ -1530,11 +1592,12 @@
         updateHostPeerCount();
 
         const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-        hostRoomId = `tod-${randomCode}`;
+        hostRoomId = `TOD-${randomCode}`;
         document.getElementById('hostRoomBadge').textContent = `房號：連線中...`;
+        document.getElementById('qrModalRoomId').textContent = `房號：連線中...`;
 
         if (typeof Peer === 'undefined') {
-          document.getElementById('hostRoomBadge').textContent = '離線模式 (PeerJS未載入)';
+          document.getElementById('hostRoomBadge').textContent = '離線模式';
           showToast('PeerJS 載入失敗，仍可單機投影使用', 'warn');
           return;
         }
@@ -1543,7 +1606,8 @@
           peer = new Peer(hostRoomId);
           peer.on('open', (id) => {
             hostRoomId = id;
-            document.getElementById('hostRoomBadge').textContent = `房號：${id.replace('tod-', '')}`;
+            document.getElementById('hostRoomBadge').textContent = `房號：${id}`;
+            document.getElementById('qrModalRoomId').textContent = `房號：${id}`;
             const baseUrl = `${location.origin}${location.pathname}`;
             const joinUrl = `${baseUrl}?room=${encodeURIComponent(id)}`;
             generateQRCodes(joinUrl);
@@ -1553,20 +1617,18 @@
             conn.on('open', () => {
               hostConnections.set(conn.peer, conn);
               updateHostPeerCount();
-              // Immediately sync current state to newly joined phone
               conn.send({
                 kind: 'STATE_SYNC',
                 truthCount: state.truths.length,
                 dareCount: state.dares.length,
                 displayMode: state.displayMode,
-                stageItems: buildStageItemsForSync(),
-                history: state.history
+                stageItems: buildStageItemsForSync()
               });
             });
 
             conn.on('data', (data) => {
               if (data && data.kind === 'EMOJI_CHEER' && data.emoji) {
-                spawnFloatingEmoji(data.emoji);
+                spawnFloatingEmoji(data.emoji, true);
               }
             });
 
@@ -1603,7 +1665,7 @@
         if (peer) {
           try { peer.destroy(); } catch (e) {}
         }
-        setParticipantStatus(`正在連線至房間 ${targetRoomId.replace('tod-', '')}...`, 'bg-amber-400 animate-pulse');
+        setParticipantStatus(`正在連線至房間 ${targetRoomId}...`, 'bg-amber-400 animate-pulse');
 
         if (typeof Peer === 'undefined') {
           setParticipantStatus('無法載入連線模組', 'bg-rose-500');
@@ -1616,7 +1678,7 @@
             participantConn = peer.connect(targetRoomId, { reliable: true });
 
             participantConn.on('open', () => {
-              setParticipantStatus(`已連線至房間 ${targetRoomId.replace('tod-', '')}`, 'bg-emerald-400 shadow-[0_0_8px_#34d399]');
+              setParticipantStatus(`已連線至房間 ${targetRoomId}`, 'bg-emerald-400 shadow-[0_0_8px_#34d399]');
               showToast('成功連線至主辦人畫面！', 'success');
             });
 
@@ -1625,13 +1687,11 @@
               if (data.kind === 'STATE_SYNC') {
                 document.getElementById('pTruthCount').textContent = data.truthCount ?? 0;
                 document.getElementById('pDareCount').textContent = data.dareCount ?? 0;
-                document.getElementById('pHistoryCount').textContent = (data.history || []).length;
                 renderFloatingStage(
                   document.getElementById('participantFloatingStage'),
                   data.stageItems || [],
                   data.displayMode || 'hidden'
                 );
-                renderHistoryList(data.history || [], false);
               } else if (data.kind === 'DRAW_START') {
                 runDrawSequence({ ...data, isHostSide: false });
               } else if (data.kind === 'DRAW_CLOSE') {
@@ -1698,15 +1758,15 @@
           hostTriggerDraw(lastDrawnType);
         });
 
-        // Question Drawer
-        const qBackdrop = document.getElementById('questionDrawerBackdrop');
-        document.getElementById('openQuestionDrawerBtn').addEventListener('click', () => qBackdrop.classList.remove('hidden'));
-        document.getElementById('closeQuestionDrawerBtn').addEventListener('click', () => qBackdrop.classList.add('hidden'));
+        // Question Bank & History Modal
+        const qBackdrop = document.getElementById('questionModalBackdrop');
+        document.getElementById('openQuestionModalBtn').addEventListener('click', () => qBackdrop.classList.remove('hidden'));
+        document.getElementById('closeQuestionModalBtn').addEventListener('click', () => qBackdrop.classList.add('hidden'));
         qBackdrop.addEventListener('click', (e) => {
           if (e.target === qBackdrop) qBackdrop.classList.add('hidden');
         });
 
-        // Add questions helper (Enter / Shift+Enter creates newlines; Ctrl/Cmd+Enter or button submits)
+        // Batch add questions from textarea
         function addLinesFromTextarea(type, textareaEl) {
           const lines = textareaEl.value
             .split(/\r?\n/)
@@ -1758,42 +1818,61 @@
           renderHostUI();
         });
 
-        // Clear buttons
+        // Clear active pools
         document.getElementById('clearTruthBtn').addEventListener('click', () => {
           if (!state.truths.length) return;
-          state.truths = [];
-          showToast('已清空真心話題庫', 'info');
-          renderHostUI();
+          openConfirmModal('確定清空真心話題庫？', '此操作將清空所有待抽的真心話題目。', () => {
+            state.truths = [];
+            showToast('已清空真心話題庫', 'info');
+            renderHostUI();
+          });
         });
+
         document.getElementById('clearDareBtn').addEventListener('click', () => {
           if (!state.dares.length) return;
-          state.dares = [];
-          showToast('已清空大冒險題庫', 'info');
+          openConfirmModal('確定清空大冒險題庫？', '此操作將清空所有待抽的大冒險題目。', () => {
+            state.dares = [];
+            showToast('已清空大冒險題庫', 'info');
+            renderHostUI();
+          });
+        });
+
+        // Restore all drawn history to active pools
+        document.getElementById('restoreAllHistoryBtn').addEventListener('click', () => {
+          if (!state.history.length) return;
+          const count = state.history.length;
+          state.history.forEach(item => {
+            if (item.type === 'truth') state.truths.push({ id: uid(), text: item.text });
+            else state.dares.push({ id: uid(), text: item.text });
+          });
+          state.history = [];
+          showToast(`已將 ${count} 筆已抽紀錄全部放回題庫！`, 'success');
           renderHostUI();
         });
 
-        // History Drawer
-        const hBackdrop = document.getElementById('historyDrawerBackdrop');
-        document.getElementById('openHistoryDrawerBtn').addEventListener('click', () => hBackdrop.classList.remove('hidden'));
-        document.getElementById('closeHistoryDrawerBtn').addEventListener('click', () => hBackdrop.classList.add('hidden'));
-        hBackdrop.addEventListener('click', (e) => {
-          if (e.target === hBackdrop) hBackdrop.classList.add('hidden');
+        // Clear all drawn history with custom confirmation modal
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+          if (!state.history.length) return;
+          openConfirmModal(
+            '確定要清除已抽紀錄嗎？',
+            `即將永久清空全部 ${state.history.length} 筆已抽紀錄，並同步更新瀏覽器存檔，此操作無法復原。`,
+            () => {
+              state.history = [];
+              showToast('已徹底清除所有已抽紀錄！', 'success');
+              renderHostUI();
+            }
+          );
         });
 
-        document.getElementById('restoreAllHistoryBtn').addEventListener('click', () => {
-          let count = 0;
-          state.history.forEach(item => {
-            if (item.burned) {
-              item.burned = false;
-              if (item.type === 'truth') state.truths.push({ id: uid(), text: item.text });
-              else state.dares.push({ id: uid(), text: item.text });
-              count++;
-            }
-          });
-          if (count > 0) {
-            showToast(`已將 ${count} 題放回題庫`, 'success');
-            renderHostUI();
-          }
+        // Confirmation Modal events
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = pendingConfirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+        document.getElementById('confirmModalBackdrop').addEventListener('click', (e) => {
+          if (e.target === document.getElementById('confirmModalBackdrop')) closeConfirmModal();
         });
 
         // QR Code Modal
@@ -1823,23 +1902,14 @@
           initParticipantPeer();
         });
 
-        // Emoji Cheer Buttons
         document.querySelectorAll('.p-emoji-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const emoji = btn.dataset.emoji;
-            spawnFloatingEmoji(emoji);
+            spawnFloatingEmoji(emoji, true);
             if (participantConn && participantConn.open) {
               participantConn.send({ kind: 'EMOJI_CHEER', emoji });
             }
           });
-        });
-
-        // History Drawer
-        const hBackdrop = document.getElementById('historyDrawerBackdrop');
-        document.getElementById('pOpenHistoryBtn').addEventListener('click', () => hBackdrop.classList.remove('hidden'));
-        document.getElementById('closeHistoryDrawerBtn').addEventListener('click', () => hBackdrop.classList.add('hidden'));
-        hBackdrop.addEventListener('click', (e) => {
-          if (e.target === hBackdrop) hBackdrop.classList.add('hidden');
         });
       }
 
